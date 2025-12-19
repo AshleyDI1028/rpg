@@ -3,1517 +3,1503 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>界線RPG：多城市＋話語戰鬥＋分歧結局＋作業卡</title>
+  <title>話語RPG：理性溝通與幽默的界限</title>
   <style>
     :root{
-      --bg:#0b1020; --card:#121a33; --line:#243059;
-      --text:#eef3ff; --muted:#b9c4e6;
-      --good:#22c55e; --warn:#facc15; --bad:#ef4444; --blue:#2a5bff;
-      --chip:#0f1734;
+      --bg:#0b1020;
+      --panel:#111a33;
+      --panel2:#0f1730;
+      --text:#eaf0ff;
+      --muted:#b9c6ff;
+      --line:#2a3a75;
+      --good:#7CFFB2;
+      --warn:#ffd57c;
+      --bad:#ff7c9a;
+      --accent:#8aa7ff;
+      --btn:#1a2752;
+      --btn2:#21316a;
     }
     *{box-sizing:border-box}
     body{
-      margin:0; font-family:system-ui,Segoe UI,Arial,"Noto Sans TC",sans-serif;
-      background:radial-gradient(1200px 800px at 20% -10%, #1a2b6a 0%, var(--bg) 55%);
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #18295a 0%, var(--bg) 55%) fixed;
       color:var(--text);
     }
-    .wrap{max-width:1200px;margin:0 auto;padding:16px}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-    h1{margin:0;font-size:20px}
-    .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);padding:8px 10px;border-radius:999px;color:var(--muted);font-size:12px;background:rgba(18,26,51,.65)}
-    .grid{display:grid;grid-template-columns:380px 1fr;gap:12px}
-    @media(max-width:980px){.grid{grid-template-columns:1fr}}
-    .card{background:rgba(18,26,51,.92);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-    .muted{color:var(--muted)}
-    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    input, textarea{
-      width:100%;border:1px solid var(--line);background:var(--chip);color:var(--text);
-      border-radius:14px;padding:11px;font-size:14px;outline:none;
+    header{
+      position:sticky; top:0;
+      background: linear-gradient(to bottom, rgba(11,16,32,.95), rgba(11,16,32,.60));
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid rgba(42,58,117,.6);
+      padding:10px 14px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      z-index:10;
     }
-    button{
-      border:1px solid var(--line);background:var(--chip);color:var(--text);
-      padding:10px 12px;border-radius:14px;cursor:pointer;font-weight:900;
-      transition:transform .06s ease, filter .15s ease;
+    .title{
+      display:flex; flex-direction:column;
+      line-height:1.1;
+    }
+    .title b{font-size:16px}
+    .title small{color:var(--muted); font-size:12px}
+    .top-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    button, .chip{
+      border:1px solid rgba(42,58,117,.8);
+      background: linear-gradient(to bottom, rgba(26,39,82,.95), rgba(17,26,51,.95));
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:13px;
+      transition:.15s transform, .15s filter, .15s background;
     }
     button:hover{filter:brightness(1.08)}
-    button:active{transform:scale(.98)}
-    .primary{background:var(--blue);border-color:var(--blue)}
-    .good{border-color:rgba(34,197,94,.5)}
-    .warn{border-color:rgba(250,204,21,.5)}
-    .bad{border-color:rgba(239,68,68,.5)}
-    .title{font-weight:1000;font-size:14px;margin:0 0 8px 0}
-    .box{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--chip)}
-    .stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px dashed rgba(185,196,230,.18)}
-    .stat:last-child{border-bottom:none}
-    .big{font-size:18px;font-weight:1000}
-    .divider{height:1px;background:rgba(185,196,230,.12);margin:10px 0}
-    .mini{font-size:12px;line-height:1.5;color:var(--muted)}
-    .log{font-size:12px;color:var(--muted);max-height:140px;overflow:auto}
-    .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:7px 10px;border-radius:999px;background:var(--chip);color:var(--text);font-size:12px;font-weight:1000}
-    .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:1000;border:1px solid transparent}
-    .tG{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.35)}
-    .tY{background:rgba(250,204,21,.18);border-color:rgba(250,204,21,.35)}
-    .tR{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.35)}
-    .story{font-size:16px;line-height:1.6;white-space:pre-wrap}
-    .choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-
-    /* 城市 & 地圖 */
-    .tabs{display:flex;gap:8px;flex-wrap:wrap}
-    .tab{
-      border:1px solid var(--line);
-      background:var(--chip);
-      padding:8px 10px;border-radius:999px;
-      color:var(--muted);font-size:12px;font-weight:1000;
-      cursor:pointer; user-select:none;
+    button:active{transform:translateY(1px)}
+    button.primary{
+      border-color: rgba(138,167,255,.9);
+      background: linear-gradient(to bottom, rgba(33,49,106,.95), rgba(26,39,82,.95));
     }
-    .tab.on{border-color:#3b82f6;color:#dbe7ff;background:rgba(59,130,246,.14)}
-    .tab.lock{opacity:.55; cursor:not-allowed}
-    .map{display:flex;gap:8px;flex-wrap:wrap}
-    .loc{
-      border:1px solid var(--line);border-radius:999px;padding:8px 10px;
-      background:var(--chip);color:var(--muted);font-size:12px;font-weight:1000;
-      cursor:pointer; user-select:none;
+    button.danger{
+      border-color: rgba(255,124,154,.8);
+      background: linear-gradient(to bottom, rgba(79,21,44,.95), rgba(42,16,28,.95));
     }
-    .loc.on{border-color:#3b82f6;color:#dbe7ff;background:rgba(59,130,246,.14)}
-
-    /* 戰鬥 UI */
-    .arena{
+    button.ghost{
+      background: transparent;
+      border-color: rgba(42,58,117,.65);
+    }
+    main{
       display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-    }
-    @media(max-width:720px){.arena{grid-template-columns:1fr}}
-    .hpbar{
-      height:10px;border-radius:999px;background:rgba(185,196,230,.12);
-      overflow:hidden;border:1px solid rgba(185,196,230,.12);
-    }
-    .hpfill{height:100%;width:50%}
-    .card2{
-      border:1px solid var(--line);
-      border-radius:18px;
+      grid-template-columns: 320px 1fr;
+      gap:12px;
       padding:12px;
-      background:rgba(15,23,52,.7);
+      max-width: 1200px;
+      margin:0 auto;
     }
-    .kicker{font-size:12px;color:var(--muted)}
-    .nameBig{font-size:18px;font-weight:1000}
-    .skillsGrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-    .skillBtn{min-width:160px}
-    .combatlog{max-height:150px;overflow:auto;font-size:12px;color:var(--muted)}
-    .overlay{
-      position:fixed; inset:0; background:rgba(0,0,0,.55);
-      display:none; align-items:center; justify-content:center;
+    @media (max-width: 900px){
+      main{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: linear-gradient(to bottom, rgba(17,26,51,.92), rgba(15,23,48,.90));
+      border:1px solid rgba(42,58,117,.65);
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,.28);
+    }
+    .card h3{
+      margin:0;
+      padding:10px 12px;
+      font-size:13px;
+      letter-spacing:.5px;
+      color:var(--muted);
+      border-bottom:1px solid rgba(42,58,117,.45);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .card .body{padding:12px}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{
+      border:1px solid rgba(42,58,117,.6);
+      background: rgba(0,0,0,.15);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .statline{
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:13px; margin:8px 0 6px;
+      color:var(--muted);
+    }
+    .bar{
+      width:100%;
+      height:10px;
+      border-radius:999px;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(42,58,117,.55);
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:50%;
+      background: linear-gradient(to right, rgba(138,167,255,.95), rgba(124,255,178,.95));
+    }
+    .fill.bad{
+      background: linear-gradient(to right, rgba(255,213,124,.95), rgba(255,124,154,.95));
+    }
+    ul{margin:0; padding-left:18px; color:var(--muted); font-size:13px; line-height:1.5}
+    .small{font-size:12px; color:var(--muted)}
+    .divider{height:1px; background: rgba(42,58,117,.45); margin:10px 0}
+    .story{
+      white-space:pre-wrap;
+      line-height:1.65;
+      font-size:15px;
+    }
+    .choices{
+      display:flex; flex-direction:column; gap:8px; margin-top:12px;
+    }
+    .choices button{text-align:left}
+    .hint{
+      color:var(--muted);
+      border-left:3px solid rgba(138,167,255,.6);
+      padding:8px 10px;
+      background: rgba(138,167,255,.08);
+      border-radius:10px;
+      font-size:13px;
+      margin-top:10px;
+    }
+    .log{
+      max-height: 180px;
+      overflow:auto;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid rgba(42,58,117,.45);
+      background: rgba(0,0,0,.18);
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.55;
+    }
+    .tag{font-weight:700}
+    .good{color:var(--good)}
+    .warn{color:var(--warn)}
+    .bad{color:var(--bad)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
       padding:16px;
+      z-index:50;
     }
-    .sheet{
+    .modal.open{display:flex}
+    .modal .panel{
       width:min(900px, 100%);
-      background:rgba(18,26,51,.96);
-      border:1px solid var(--line);
-      border-radius:18px;
-      padding:16px;
-      box-shadow:0 20px 60px rgba(0,0,0,.5);
+      background: linear-gradient(to bottom, rgba(17,26,51,.96), rgba(15,23,48,.96));
+      border:1px solid rgba(42,58,117,.65);
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow: 0 10px 50px rgba(0,0,0,.35);
     }
-    .sheet h2{margin:0 0 8px 0}
-    .sheet .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    @media(max-width:820px){.sheet .grid2{grid-template-columns:1fr}}
-    .sheet .bigBox{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--chip)}
-    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .modal .panel header{
+      position:unset;
+      background: transparent;
+      border-bottom:1px solid rgba(42,58,117,.45);
+    }
+    .modal .panel .content{padding:12px 14px}
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      font-size:14px;
+    }
+    .table th, .table td{
+      border-bottom:1px solid rgba(42,58,117,.35);
+      padding:10px 8px;
+      vertical-align:top;
+    }
+    .table th{color:var(--muted); font-weight:700; text-align:left}
+    .kbd{
+      border:1px solid rgba(42,58,117,.65);
+      background: rgba(0,0,0,.22);
+      padding:2px 6px;
+      border-radius:6px;
+      font-size:12px;
+      color:var(--muted);
+    }
   </style>
 </head>
+
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>🎮 界線RPG：多城市＋話語戰鬥＋分歧結局＋作業卡</h1>
-    <div class="row">
-      <span class="pill">城市：界線之城 → 直白荒原 → 修復神殿</span>
-      <button id="btnHW" class="warn">📸 作業卡/截圖</button>
-      <button id="btnReset" class="bad">重置存檔</button>
-    </div>
+<header>
+  <div class="title">
+    <b>話語RPG：理性溝通與幽默的界限</b>
+    <small>不暴力戰鬥・任務線・名聲結局・作業截圖</small>
   </div>
+  <div class="top-actions">
+    <button class="ghost" id="btnHelp">玩法</button>
+    <button class="ghost" id="btnHW">作業截圖</button>
+    <button class="ghost" id="btnSave">立即存檔</button>
+    <button class="danger" id="btnReset">重置存檔</button>
+  </div>
+</header>
 
-  <div class="grid">
-    <!-- 左側狀態 -->
-    <div class="card">
-      <div class="title">玩家設定</div>
+<main>
+  <!-- LEFT -->
+  <section class="card">
+    <h3>狀態<span class="small" id="saveHint">自動存檔：開</span></h3>
+    <div class="body">
       <div class="row">
-        <input id="name" placeholder="班級-座號 / 暱稱（例：204-15）" maxlength="18">
-        <button id="btnStart" class="primary">進入遊戲</button>
+        <span class="pill">玩家：<span id="pName" class="tag"></span></span>
+        <span class="pill">城市：<span id="pCity" class="tag"></span></span>
       </div>
 
       <div class="divider"></div>
 
-      <div class="title">角色狀態</div>
-      <div class="box">
-        <div class="stat"><span>玩家</span><span class="big" id="pName">—</span></div>
-        <div class="stat"><span>❤️ 心力</span><span id="hp">—</span></div>
-        <div class="stat"><span>✨ 共感</span><span id="em">—</span></div>
-        <div class="stat"><span>🛡️ 界線</span><span id="bd">—</span></div>
-        <div class="stat"><span>🧠 清晰</span><span id="cl">—</span></div>
-        <div class="stat"><span>🏅 名聲</span><span id="rep">—</span></div>
-        <div class="stat"><span>🪙 幣</span><span id="coin">—</span></div>
-        <div class="stat"><span>📍 章節</span><span id="chapter">—</span></div>
+      <div class="statline"><span>冷靜值（Calm）</span><span id="pCalmText"></span></div>
+      <div class="bar"><div class="fill" id="pCalmBar"></div></div>
+
+      <div class="statline" style="margin-top:10px"><span>名聲（Reputation）</span><span id="pRepText"></span></div>
+      <div class="bar"><div class="fill bad" id="pRepBar"></div></div>
+      <div class="small" style="margin-top:6px">
+        名聲高：大家更願意聽你說話；名聲低：大家開始怕你、或避免你。
       </div>
 
       <div class="divider"></div>
 
-      <div class="title">世界（城市）</div>
-      <div class="tabs" id="cityTabs"></div>
-
-      <div class="divider"></div>
-
-      <div class="title">技能（戰鬥會用到）</div>
-      <div class="box mini" id="skills">—</div>
-
-      <div class="divider"></div>
-
-      <div class="title">任務</div>
-      <div class="box mini" id="quests">—</div>
-
-      <div class="divider"></div>
-
-      <div class="title">背包</div>
-      <div class="box mini" id="inv">—</div>
-
-      <div class="divider"></div>
-
-      <div class="title">已提交的改寫（作業用）</div>
-      <div class="box mini" id="rewrites">—</div>
-
-      <div class="divider"></div>
-
-      <div class="title">徽章</div>
-      <div class="row" id="badges"></div>
-
-      <div class="divider"></div>
-
-      <div class="row" style="justify-content:space-between">
-        <button id="btnSave" class="good">存檔</button>
-        <button id="btnLoad" class="warn">讀檔</button>
-        <span class="pill">狀態：<span id="statusTag" class="tag tG">🟢</span></span>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="pill">🎒 道具：<b id="pInvCount"></b></span>
+        <span class="pill">📜 任務：<b id="pQuestCount"></b></span>
       </div>
 
       <div class="divider"></div>
 
-      <div class="title">紀錄</div>
-      <div class="box log" id="log"></div>
+      <div class="small" style="margin-bottom:6px">📜 任務清單</div>
+      <div id="questList" class="small"></div>
+
+      <div class="divider"></div>
+
+      <div class="small" style="margin-bottom:6px">🎒 背包</div>
+      <div id="invList" class="small"></div>
     </div>
+  </section>
 
-    <!-- 右側主畫面 -->
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <div class="row">
-          <span class="pill">所在地：<b id="locName">—</b></span>
-          <span class="pill">模式：<b id="mode">探索</b></span>
-        </div>
-        <span class="pill">口訣：先征詢 → 說影響（不貼標籤）→ 給下一步/修復</span>
-      </div>
-
+  <!-- RIGHT -->
+  <section class="card">
+    <h3><span id="sceneTitle">開始</span><span class="small mono" id="sceneTag"></span></h3>
+    <div class="body">
+      <div id="story" class="story"></div>
+      <div id="choices" class="choices"></div>
+      <div id="hint" class="hint" style="display:none"></div>
       <div class="divider"></div>
+      <div class="small" style="margin-bottom:6px">📜 紀錄</div>
+      <div id="log" class="log"></div>
+    </div>
+  </section>
+</main>
 
-      <div class="title">地圖（點地點移動）</div>
-      <div class="map" id="map"></div>
-
-      <div class="divider"></div>
-
-      <div id="mainArea">
-        <div class="story" id="story">請先輸入暱稱，按「進入遊戲」。</div>
-        <div class="choice" id="choices"></div>
+<!-- HELP MODAL -->
+<div class="modal" id="helpModal">
+  <div class="panel">
+    <header>
+      <div class="title">
+        <b>玩法說明</b>
+        <small>適合平板／手機：按按鈕就能玩</small>
       </div>
-
-      <div class="divider"></div>
-
-      <div class="mini">
-        🧠 玩法：探索城市 → 觸發事件/練習改寫 → 進入「話語戰鬥」對抗起鬨怪/嘲諷怪 → 拿道具解任務 → 進入下一座城市 → 最後依名聲分歧結局並生成作業截圖卡。
+      <div class="top-actions">
+        <button class="primary" id="btnCloseHelp">關閉</button>
       </div>
+    </header>
+    <div class="content">
+      <ul>
+        <li>你會依序探索三座城市：<b>界線之城</b> → <b>直白荒原</b> → <b>修復神殿</b></li>
+        <li>每座城市都有 NPC 與任務。任務會出現在左邊「任務清單」。</li>
+        <li>戰鬥不是暴力：你用「話語技能」降低怪的「噪音值」，保持自己的「冷靜值」。</li>
+        <li>名聲高：更容易走到和平結局；名聲低：會走到「大家都怕你」線。</li>
+        <li>最後會自動生成「學到的三句改寫」→ 讓學生直接截圖交作業。</li>
+        <li class="small">小技巧：遇到卡住，按 <span class="kbd">重置存檔</span> 或用無痕重新開啟。</li>
+      </ul>
     </div>
   </div>
 </div>
 
-<!-- 作業卡 Overlay -->
-<div class="overlay" id="overlay">
-  <div class="sheet">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div>
-        <h2>📸 作業卡（請截圖）</h2>
-        <div class="mini">把這張截圖交給老師：包含你的結局、學到的三句改寫、以及三句修復/界線句型。</div>
+<!-- HOMEWORK MODAL -->
+<div class="modal" id="hwModal">
+  <div class="panel">
+    <header>
+      <div class="title">
+        <b>作業截圖：學到的三句改寫</b>
+        <small>請學生截圖本頁即可</small>
       </div>
-      <button class="bad" id="btnCloseOverlay">關閉</button>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="grid2">
-      <div class="bigBox">
-        <div class="title">玩家資訊</div>
-        <div class="mini">
-          玩家：<b id="hwName">—</b><br>
-          結局：<b id="hwEnding">—</b><br>
-          結局解釋：<span id="hwExplain">—</span><br>
-          驗證碼：<span class="mono" id="hwCode">—</span>
-        </div>
+      <div class="top-actions">
+        <button class="primary" id="btnCloseHW">關閉</button>
       </div>
-
-      <div class="bigBox">
-        <div class="title">你的「三句改寫」（原句 → 改寫）</div>
-        <div class="mini" id="hwRewrites">—</div>
+    </header>
+    <div class="content">
+      <div class="small" style="margin-bottom:10px">
+        這三句會依照你在遊戲中的選擇自動生成（若不足三句，系統會補齊）。
       </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="bigBox">
-      <div class="title">我這次帶走的三句「界線/修復句」</div>
-      <div class="mini" id="hwTools"></div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="row">
-      <button class="primary" id="btnForceEnding">生成/更新作業卡</button>
-      <button class="warn" id="btnCopyText">複製文字版</button>
+      <table class="table" id="hwTable"></table>
+      <div class="divider"></div>
+      <div class="small">
+        ✅ 建議：截圖時包含你左邊的「名聲」與這張表，老師更容易看出你走哪條線。
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-/* ===========================
-   基本工具
-=========================== */
-const $ = id => document.getElementById(id);
-const LSKEY = "humor_rpg_city_save_v2";
-function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
-function esc(s){ return (s||"").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-function nowCode(){
-  // 簡單驗證碼：年月日 + 名聲 + 共感 + 隨機兩碼
+/* =========================
+   話語RPG v1（單檔）
+   - 三城市任務線
+   - 非暴力戰鬥（話語技能）
+   - 名聲分歧結局
+   - 作業截圖（3句改寫）
+   - localStorage 自動存檔
+   ========================= */
+
+const LS_KEY = "humor_rpg_v1";
+
+/** ---------- 基本工具 ---------- */
+const $ = (id)=>document.getElementById(id);
+const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+const rand = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+
+function nowTime(){
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,"0");
-  const da = String(d.getDate()).padStart(2,"0");
-  const r = Math.floor(Math.random()*90+10);
-  return `${y}${m}${da}-R${S.rep}-E${S.em}-${r}`;
-}
-function addLog(s){
-  const box = $("log");
-  const t = new Date().toLocaleTimeString();
-  box.innerHTML = `<div>[${t}] ${esc(s)}</div>` + box.innerHTML;
+  const hh = String(d.getHours()).padStart(2,"0");
+  const mm = String(d.getMinutes()).padStart(2,"0");
+  return `${hh}:${mm}`;
 }
 
-/* ===========================
-   遊戲資料：技能 / 道具 / 任務
-=========================== */
-const SKILL_NAMES = {
-  skill_5sec:"💡 5秒檢查（不截圖不尷尬）",
-  skill_label_free:"🏷️ 描述不貼標籤（聚焦事實）",
-  skill_fact_need:"🧩 事實+需求句型（我需要…你可以…嗎）",
-  skill_pause_check:"⏸️ 先停下來+確認（我可以直接說嗎）",
-  skill_repair_full:"🕊️ 收回+道歉（完整版）",
-  skill_redirect:"🎯 轉移笑點（笑事不笑人）",
+function addLog(msg, tone=""){
+  const prefix = tone==="good" ? "✅ " : tone==="bad" ? "⚠️ " : tone==="warn" ? "🟡 " : "• ";
+  S.log.unshift(`[${nowTime()}] ${prefix}${msg}`);
+  S.log = S.log.slice(0, 80);
+  render();
+  autosave();
+}
+
+function autosave(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+}
+
+function hardReset(){
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+/** ---------- 遊戲資料 ---------- */
+const ITEMS = {
+  calm_badge: {name:"冷靜徽章", desc:"戰鬥中：冷靜值 +6。", use:(b)=>{ b.player.calm = clamp(b.player.calm+6,0,S.maxCalm); return "你摸了摸冷靜徽章，深呼吸，冷靜 +6。"; }},
+  pause_bell: {name:"暫停鈴", desc:"戰鬥中：本回合怪物不行動。", use:(b)=>{ b.skipEnemy= true; return "你搖響暫停鈴：先停一下，我要整理想法。怪物本回合停住了！"; }},
+  empathy_plug:{name:"同理耳塞", desc:"被嘲諷時比較不刺耳：怪物傷害 -2（持續整場）。", passive:true},
+  rewrite_card:{name:"改寫卡", desc:"讓『幽默改寫』成功率更高，並額外 +名聲。", passive:true},
 };
 
-const ITEM_DESC = {
-  "修復貼紙":"抵消一次『扣心力』。戰鬥或事件都能自動使用。",
-  "共感碎片":"收集 3 個可開啟最終結局與作業卡。",
-  "語氣盾":"下次被嘲諷時，名聲不會下降（消耗品）。",
-  "風向羅盤":"對起鬨怪的技能更有效（被動加成）。",
-};
-
-const QUESTS_DEF = {
-  q_c1:{ name:"章1：界線之城—把笑點放回『事』", desc:"完成留言牆修復 + 打贏一次起鬨怪。", steps:2 },
-  q_c2:{ name:"章2：直白荒原—把直話變成需求", desc:"完成改寫練習 + 打贏一次嘲諷怪。", steps:2 },
-  q_c3:{ name:"章3：修復神殿—把話收回來", desc:"完成修復儀式 + 打贏『誤會巨像』。", steps:2 },
-};
-
-const ENEMIES = {
-  heckler: {
-    id:"heckler",
-    name:"起鬨怪（帶風向）",
-    max: 12,
-    desc:"它最愛在旁邊煽動：『哈哈你看他！』",
-    pattern:["hype","hype","poke","hype","poke"],
-    reward:{ coin:2, items:["風向羅盤"] }
+const QUESTS = {
+  q_c1: {
+    title:"章1｜界線之城：把笑點放回『事』",
+    desc:"完成兩件事：① 回應受傷便條（修復）② 打贏起鬨怪（話語戰鬥）",
+    total:2,
+    steps:{note:false, battle:false},
+    onDone:()=>{ S.flags.city2Unlocked = true; addLog("你學會：幽默要對『事』，不對『人』。直覺的笑點要先想後果。","good"); }
   },
-  roaster: {
-    id:"roaster",
-    name:"嘲諷怪（貼標籤）",
-    max: 13,
-    desc:"它會用標籤刺人：『你就是…』、『你本來就…』",
-    pattern:["label","label","mock","label","mock"],
-    reward:{ coin:2, items:["語氣盾"] }
+  q_c2: {
+    title:"章2｜直白荒原：直白≠真誠",
+    desc:"完成兩件事：① 修正一句『太直白』② 打贏嘲諷怪（話語戰鬥）",
+    total:2,
+    steps:{rewrite:false, battle:false},
+    onDone:()=>{ S.flags.city3Unlocked = true; addLog("你學會：把『真話』用『不傷人的方式』說出來。","good"); }
   },
-  colossus: {
-    id:"colossus",
-    name:"誤會巨像（截圖與放大）",
-    max: 16,
-    desc:"它會把一句話放大成大災難：誤會、截圖、群體擴散。",
-    pattern:["screenshot","label","screenshot","mock","screenshot"],
-    reward:{ coin:5, items:["共感碎片"] }
+  q_c3: {
+    title:"章3｜修復神殿：修復三句話",
+    desc:"完成三句改寫，讓關係回到安全區。",
+    total:3,
+    steps:{r1:false, r2:false, r3:false},
+    onDone:()=>{ S.flags.finalUnlocked = true; addLog("你完成修復訓練：最後的結局之門開啟了。","good"); }
   }
 };
 
-/* 話語戰鬥：玩家可用技能（非暴力：讓怪物『冷靜值』歸零） */
-const COMBAT_SKILLS = [
-  {
-    id:"pause",
-    name:"⏸️ 先停一下",
-    req: null,
-    cost:1,
-    desc:"先把節奏停住：『我先停一下，我想確認大家都OK嗎？』",
-    use:(ctx)=>{
-      const dmg = 2 + Math.floor(S.cl/2);
-      ctx.enemy.hp -= dmg;
-      S.cl += 1;
-      ctx.log.push(`你使用「先停一下」→ 對方冷靜值 -${dmg}，你的清晰 +1`);
-    }
-  },
-  {
-    id:"ask",
-    name:"🙋‍♀️ 先征詢同意",
-    req:"skill_pause_check",
-    cost:1,
-    desc:"『我可以直接說嗎？如果不方便我就先停。』",
-    use:(ctx)=>{
-      const dmg = 3 + Math.floor(S.bd/2);
-      ctx.enemy.hp -= dmg;
-      S.bd += 1;
-      S.rep += 1;
-      ctx.log.push(`你使用「先征詢同意」→ 冷靜值 -${dmg}，界線 +1，名聲 +1`);
-    }
-  },
-  {
-    id:"factneed",
-    name:"🧩 事實+需求句",
-    req:"skill_fact_need",
-    cost:1,
-    desc:"把攻擊句改成需求：『我需要___，你可以___嗎？』",
-    use:(ctx)=>{
-      const bonus = S.inv.includes("風向羅盤") ? 1 : 0;
-      const dmg = 4 + Math.floor(S.cl/2) + bonus;
-      ctx.enemy.hp -= dmg;
-      S.cl += 1;
-      S.em += 1;
-      ctx.log.push(`你使用「事實+需求句」→ 冷靜值 -${dmg}（含加成${bonus}），清晰 +1，共感 +1`);
-    }
-  },
-  {
-    id:"redirect",
-    name:"🎯 轉移笑點（笑事不笑人）",
-    req:"skill_redirect",
-    cost:1,
-    desc:"把焦點從『人』移到『事』：『我們改笑這件事本身就好～』",
-    use:(ctx)=>{
-      const dmg = 4 + Math.floor(S.em/2);
-      ctx.enemy.hp -= dmg;
-      S.rep += 1;
-      S.em += 1;
-      ctx.log.push(`你使用「轉移笑點」→ 冷靜值 -${dmg}，名聲 +1，共感 +1`);
-    }
-  },
-  {
-    id:"repair",
-    name:"🕊️ 收回+道歉（修復）",
-    req:"skill_repair_full",
-    cost:2,
-    desc:"強力修復：『我剛剛那句不太好，我收回，對不起。』",
-    use:(ctx)=>{
-      const dmg = 6 + Math.floor(S.em/2);
-      ctx.enemy.hp -= dmg;
-      S.rep += 2;
-      S.em += 2;
-      ctx.log.push(`你使用「收回+道歉」→ 冷靜值 -${dmg}，名聲 +2，共感 +2`);
-    }
-  },
-  {
-    id:"breathe",
-    name:"🌬️ 深呼吸（回復）",
-    req:null,
-    cost:0,
-    desc:"回復專注，避免失手。",
-    use:(ctx)=>{
-      ctx.focus = clamp(ctx.focus + 1, 0, ctx.focusMax);
-      S.hp = clamp(S.hp + 1, 0, S.hpMax);
-      ctx.log.push(`你深呼吸 → 專注 +1、心力 +1`);
-    }
-  }
-];
+const LOC = {
+  c1_gate: {
+    city:"界線之城",
+    title:"界線之城｜城門",
+    text:
+`你走進「界線之城」。
+這裡的人有一條鐵律：幽默可以，但不能用來踩別人；直白可以，但不能當作刀。
 
-/* ===========================
-   世界：三座城市 & 地點
-=========================== */
-const WORLD = {
-  c1:{
-    id:"c1",
-    name:"🏙️ 界線之城",
-    unlocked:true,
-    intro:"你來到界線之城。這裡的人喜歡開玩笑，但也常『以為自己幽默』而刺到別人。\n目標：把笑點從『笑人』搬回『笑事』，並學會第一套界線技能。",
-    locations:{
-      plaza:{
-        name:"中央廣場",
-        desc:"噴泉旁寫著：『意圖是你的，感受是對方的。』\n你聽到旁邊有人說：『我只是開玩笑啦～』",
-        actions:[
-          {type:"event", id:"c1_wall", label:"🧱 去留言牆：回應受傷便條（修復）"},
-          {type:"talk", id:"c1_mentor", label:"🧭 找守門人：接任務/領技能"},
-          {type:"battle", enemy:"heckler", label:"⚔️ 觸發戰鬥：對抗起鬨怪（帶風向）"},
-          {type:"move", to:"library", label:"📚 去圖書館"},
-          {type:"move", to:"tavern", label:"🍻 去吐槽酒館"},
-        ]
-      },
-      library:{
-        name:"圖書館",
-        desc:"牆上貼著：『描述你看到的，不描述你以為的。』",
-        actions:[
-          {type:"study", id:"study_fact", label:"✍️ 改寫練習：把直話改成需求句"},
-          {type:"skill", id:"skill_label_free", label:"📌 學技能：描述不貼標籤（初級）"},
-          {type:"move", to:"plaza", label:"↩️ 回中央廣場"},
-        ]
-      },
-      tavern:{
-        name:"吐槽酒館",
-        desc:"吧台上寫：『笑事可以，笑人小心。』",
-        actions:[
-          {type:"skill", id:"skill_redirect", label:"🎯 學技能：轉移笑點（笑事不笑人）"},
-          {type:"shop", id:"shop", label:"🪙 商店：買修復貼紙/語氣盾"},
-          {type:"move", to:"plaza", label:"↩️ 回中央廣場"},
-        ]
+守門人看著你：
+「想進城？先完成一個小任務。你會遇到『起鬨怪』和『留言牆』。」`,
+    choices:()=>{
+      const cs=[];
+      if(!hasQuest("q_c1")){
+        cs.push(btn("跟守門人接任務","primary",()=>startQuest("q_c1")));
+      }else{
+        cs.push(btn("詢問守門人：我現在要做什麼？","",()=>talkGateGuide()));
       }
+      cs.push(btn("進入城內：留言牆","",()=>go("c1_board")));
+      cs.push(btn("去看熱鬧：廣場起鬨怪","",()=>go("c1_square")));
+      if(S.flags.city2Unlocked && questDone("q_c1")){
+        cs.push(btn("🚪 前往下一地：直白荒原","primary",()=>go("c2_outskirts")));
+      }
+      cs.push(btn("查看作業截圖（3句改寫）","",()=>openHW()));
+      return cs;
+    },
+    hint:()=> questHint("q_c1")
+  },
+
+  c1_board: {
+    city:"界線之城",
+    title:"界線之城｜留言牆",
+    text:
+`牆上貼著一張便條：
+「他明明說在開玩笑，但我整天都在想：是不是我很笨、很醜、很討厭？」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("我想回應（同理＋修復）","primary",()=>{
+        recordLearning(
+          "欸你也太玻璃心了吧（開玩笑啦）",
+          "我剛剛的玩笑可能讓你不舒服，對不起。你願意告訴我哪一句讓你受傷嗎？"
+        );
+        rep(+6); calm(+2);
+        addItemMaybe("rewrite_card");
+        complete("q_c1","note");
+        S.flags.c1_note_done=true;
+        addLog("你用同理的方式回應留言牆。名聲 +6，冷靜 +2。","good");
+        showLocation();
+      }));
+      cs.push(btn("我想回應（直白但會刺）","",()=>{
+        recordLearning(
+          "你太敏感了，大家都這樣開玩笑。",
+          "我理解你會難受。我願意調整說法，讓玩笑更安全。"
+        );
+        rep(-4); calm(-1);
+        addLog("你的回應偏直白，對方可能更受傷。名聲 -4。","bad");
+        showLocation();
+      }));
+      cs.push(btn("回城門","",()=>go("c1_gate")));
+      return cs;
+    },
+    hint:()=>`提示：完成一次「修復回應」可推進章1任務。`
+  },
+
+  c1_square: {
+    city:"界線之城",
+    title:"界線之城｜廣場",
+    text:
+`你看到一群人圍著笑。
+怪物出現：『起鬨怪』——它不一定討厭你，但它喜歡把話題帶歪，把人推去被笑。
+
+它說：
+「哎呦～大家都只是玩玩啦！不舒服就是你太弱～」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("⚔️ 話語戰鬥：對抗起鬨怪（不暴力）","primary",()=>startBattle("heckler")));
+      cs.push(btn("先離開，回城門","",()=>go("c1_gate")));
+      return cs;
+    },
+    hint:()=>`提示：打贏起鬨怪可推進章1任務。戰鬥後一定可以回來。`
+  },
+
+  c2_outskirts:{
+    city:"直白荒原",
+    title:"直白荒原｜入口",
+    text:
+`你走出城門，來到「直白荒原」。
+這裡的人常說：「我只是講事實。」但事實有時像砂石，說法不對就會磨出傷口。
+
+荒原的嚮導說：
+「你要學會：直白不是免責牌。要能把真話『包裝成不傷人的版本』。」`,
+    choices:()=>{
+      const cs=[];
+      if(!hasQuest("q_c2")){
+        cs.push(btn("跟嚮導接任務","primary",()=>startQuest("q_c2")));
+      }else{
+        cs.push(btn("問嚮導：我現在要做什麼？","",()=>talkC2Guide()));
+      }
+      cs.push(btn("去『直白試煉石』","",()=>go("c2_stone")));
+      cs.push(btn("遭遇『嘲諷怪』","",()=>go("c2_dune")));
+      if(S.flags.city3Unlocked && questDone("q_c2")){
+        cs.push(btn("🚪 前往下一地：修復神殿","primary",()=>go("c3_temple")));
+      }
+      cs.push(btn("回到界線之城","",()=>go("c1_gate")));
+      return cs;
+    },
+    hint:()=> questHint("q_c2")
+  },
+
+  c2_stone:{
+    city:"直白荒原",
+    title:"直白荒原｜直白試煉石",
+    text:
+`石碑刻著一句常見的「太直白」：
+「你就是能力不夠，才會這麼慢。」
+
+石碑發光，要求你把它改成：
+「同樣指出問題，但不傷人」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("我來改寫（真話＋不刺）","primary",()=>{
+        recordLearning(
+          "你就是能力不夠，才會這麼慢。",
+          "我注意到這件事進度卡住了。我們一起找出哪個環節最難，看看需要什麼支持。"
+        );
+        rep(+7); calm(+2);
+        addItemMaybe("empathy_plug");
+        complete("q_c2","rewrite");
+        addLog("你完成『直白改寫』。名聲 +7。","good");
+        showLocation();
+      }));
+      cs.push(btn("我維持原句（反正我講實話）","",()=>{
+        recordLearning(
+          "我講的是事實，你自己接受。",
+          "我想把事實說清楚，也想顧到你的感受。我可以換個方式說。"
+        );
+        rep(-6); calm(-1);
+        addLog("你把直白當免責牌：名聲 -6。","bad");
+        showLocation();
+      }));
+      cs.push(btn("回入口","",()=>go("c2_outskirts")));
+      return cs;
+    },
+    hint:()=>`提示：完成一次「直白改寫」可推進章2任務。`
+  },
+
+  c2_dune:{
+    city:"直白荒原",
+    title:"直白荒原｜沙丘",
+    text:
+`風沙裡傳來刺耳的笑聲。
+怪物出現：『嘲諷怪』——它靠挖苦、酸言酸語讓人失控。
+
+它說：
+「哇～你這麼認真幹嘛？你是不是很想當聖人？」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("⚔️ 話語戰鬥：對抗嘲諷怪（不暴力）","primary",()=>startBattle("taunter")));
+      cs.push(btn("先撤退，回入口","",()=>go("c2_outskirts")));
+      return cs;
+    },
+    hint:()=>`提示：打贏嘲諷怪可推進章2任務。`
+  },
+
+  c3_temple:{
+    city:"修復神殿",
+    title:"修復神殿｜外殿",
+    text:
+`你走進「修復神殿」。
+神官說：
+「最後一關：修復三句話。你要把『以為幽默但傷人』和『直白變刺』都改成安全版本。」
+
+神官指向三道門：每道門都要你改寫一句。`,
+    choices:()=>{
+      const cs=[];
+      if(!hasQuest("q_c3")){
+        cs.push(btn("跟神官接任務","primary",()=>startQuest("q_c3")));
+      }else{
+        cs.push(btn("問神官：我還缺哪一句？","",()=>talkC3Guide()));
+      }
+      cs.push(btn("門一：幽默變傷人","",()=>go("c3_gate1")));
+      cs.push(btn("門二：直白變刺","",()=>go("c3_gate2")));
+      cs.push(btn("門三：起鬨帶風向","",()=>go("c3_gate3")));
+      if(S.flags.finalUnlocked && questDone("q_c3")){
+        cs.push(btn("🏁 走向結局之門","primary",()=>go("ending_gate")));
+      }
+      cs.push(btn("回到直白荒原","",()=>go("c2_outskirts")));
+      return cs;
+    },
+    hint:()=> questHint("q_c3")
+  },
+
+  c3_gate1:{
+    city:"修復神殿",
+    title:"修復神殿｜門一：幽默變傷人",
+    text:
+`門上刻著一句「自以為幽默」：
+「欸你真的很像XX欸（大家笑）」
+
+神官問：你要怎麼把它變成不傷人的幽默？`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("改寫成『對事不對人』","primary",()=>{
+        recordLearning(
+          "欸你真的很像XX欸（大家笑）",
+          "我想開個玩笑，但我不想把你放到被笑的位置。我改成講這件事的趣味點就好。"
+        );
+        rep(+6); calm(+2);
+        complete("q_c3","r1");
+        addLog("門一完成：幽默回到安全區。","good");
+        showLocation();
+      }));
+      cs.push(btn("維持原句（就是好笑啊）","",()=>{
+        rep(-6); calm(-1);
+        addLog("門一失敗：你把人放到被笑的位置。名聲 -6。","bad");
+        showLocation();
+      }));
+      cs.push(btn("回外殿","",()=>go("c3_temple")));
+      return cs;
     }
   },
-  c2:{
-    id:"c2",
-    name:"🏜️ 直白荒原",
-    unlocked:false,
-    intro:"你踏進直白荒原。這裡的人把『我只是講實話』當免死金牌。\n目標：把『直』變成『有效但不刺』，學會先征詢/需求句。",
-    locations:{
-      gate:{
-        name:"荒原入口",
-        desc:"風沙很大。牌子寫：『實話不等於可以傷人。』",
-        actions:[
-          {type:"event", id:"c2_scene", label:"🎭 旁聽一場『直話』爭執，練介入"},
-          {type:"skill", id:"skill_pause_check", label:"⏸️ 學技能：先停下來+確認（我可以直接說嗎）"},
-          {type:"battle", enemy:"roaster", label:"⚔️ 戰鬥：對抗嘲諷怪（貼標籤）"},
-          {type:"move", to:"camp", label:"⛺ 去練習營"},
-        ]
-      },
-      camp:{
-        name:"練習營",
-        desc:"這裡專門練『把話說回來』：不貼標籤、講需求、給選擇。",
-        actions:[
-          {type:"study", id:"study_blunt", label:"✍️ 改寫練習：把『你很煩』改成界線句"},
-          {type:"skill", id:"skill_fact_need", label:"🧩 學技能：事實+需求句型"},
-          {type:"move", to:"gate", label:"↩️ 回入口"},
-        ]
-      }
+
+  c3_gate2:{
+    city:"修復神殿",
+    title:"修復神殿｜門二：直白變刺",
+    text:
+`門上刻著一句「直白傷人」：
+「你講話真的很煩。」
+
+神官問：你要怎麼把界線說清楚，但不刺人？`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("改寫成『界線句＋我訊息』","primary",()=>{
+        recordLearning(
+          "你講話真的很煩。",
+          "我現在需要安靜一下整理想法。我想等我準備好再聽你說。"
+        );
+        rep(+7); calm(+2);
+        complete("q_c3","r2");
+        addLog("門二完成：界線清楚但不傷人。","good");
+        showLocation();
+      }));
+      cs.push(btn("維持原句（我就是直）","",()=>{
+        rep(-7); calm(-1);
+        addLog("門二失敗：直白變成刺。名聲 -7。","bad");
+        showLocation();
+      }));
+      cs.push(btn("回外殿","",()=>go("c3_temple")));
+      return cs;
     }
   },
-  c3:{
-    id:"c3",
-    name:"🏛️ 修復神殿",
-    unlocked:false,
-    intro:"你來到修復神殿。這裡的強者不是最會嘴的人，而是最會『修復』的人。\n目標：完成修復儀式，打倒誤會巨像，生成作業卡與結局。",
-    locations:{
-      hall:{
-        name:"神殿大廳",
-        desc:"牆上寫：『先停下來，再說明；先修復，再講理由。』",
-        actions:[
-          {type:"event", id:"c3_ritual", label:"🕯️ 修復儀式：學『收回+道歉』"},
-          {type:"battle", enemy:"colossus", label:"⚔️ 最終戰：誤會巨像（截圖與放大）"},
-          {type:"move", to:"spring", label:"💧 去靜心水池"},
-        ]
-      },
-      spring:{
-        name:"靜心水池",
-        desc:"你可以在這裡回復心力，整理自己說過的話。",
-        actions:[
-          {type:"rest", id:"rest", label:"💧 休息回復（心力+1）"},
-          {type:"summary", id:"summary", label:"📋 查看進度/觸發結局判定"},
-          {type:"move", to:"hall", label:"↩️ 回大廳"},
-        ]
-      }
+
+  c3_gate3:{
+    city:"修復神殿",
+    title:"修復神殿｜門三：起鬨帶風向",
+    text:
+`門上刻著一句「帶風向」：
+「大家不要理他啦～他就愛演。」
+
+神官問：你要怎麼止住起鬨，保護現場？`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("改寫成『降溫＋轉焦點』","primary",()=>{
+        recordLearning(
+          "大家不要理他啦～他就愛演。",
+          "先停一下。我們把焦點放回事情本身：現在需要解決的是什麼？"
+        );
+        rep(+7); calm(+2);
+        complete("q_c3","r3");
+        addLog("門三完成：你守住現場安全感。","good");
+        showLocation();
+      }));
+      cs.push(btn("跟著起鬨（反正我沒差）","",()=>{
+        rep(-7); calm(-1);
+        addLog("門三失敗：你讓現場更危險。名聲 -7。","bad");
+        showLocation();
+      }));
+      cs.push(btn("回外殿","",()=>go("c3_temple")));
+      return cs;
+    }
+  },
+
+  ending_gate:{
+    city:"修復神殿",
+    title:"結局之門",
+    text:
+`你走到結局之門。
+門上浮現你的名聲與選擇。
+
+門說：
+「你在乎真話，也在乎人；還是你只在乎自己爽？」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("打開門（看結局）","primary",()=>resolveEnding()));
+      cs.push(btn("先看作業截圖（3句改寫）","",()=>openHW()));
+      cs.push(btn("回外殿","",()=>go("c3_temple")));
+      return cs;
+    }
+  },
+
+  ending_peace:{
+    city:"結局",
+    title:"和平線｜大家願意聽你說",
+    text:
+`你踏進門內，發現人群沒有散開。
+他們願意聽你說，因為你做到兩件事：
+1) 你敢說真話
+2) 你也保護了人
+
+有人說：
+「跟你講話，我覺得安全。」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("📸 生成作業截圖（3句改寫）","primary",()=>openHW(true)));
+      cs.push(btn("回到城門（繼續練）","",()=>go("c1_gate")));
+      return cs;
+    }
+  },
+
+  ending_fear:{
+    city:"結局",
+    title:"大家都怕你線｜你說的話像刀",
+    text:
+`你踏進門內，人群自動往後退。
+不是因為你很強，而是因為大家怕受傷。
+
+有人小聲說：
+「他講話太直接了…我不想被他盯上。」
+
+門提醒你：
+「直白不是勇敢；能修復，才是真的強。」`,
+    choices:()=>{
+      const cs=[];
+      cs.push(btn("📸 生成作業截圖（3句改寫）","primary",()=>openHW(true)));
+      cs.push(btn("回到界線之城重新練","",()=>{
+        addLog("你決定重練：先把話變安全，再把真話說好。","warn");
+        go("c1_gate");
+      }));
+      return cs;
     }
   }
 };
 
-/* ===========================
-   狀態 State
-=========================== */
-let S = null;
+/** ---------- 遊戲狀態 ---------- */
+let S = loadOrNew();
 
-function newState(){
+function loadOrNew(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      // 基本補齊（避免版本更新造成 undefined）
+      s.name = s.name ?? "";
+      s.loc = s.loc ?? "intro";
+      s.rep = s.rep ?? 0;
+      s.maxCalm = s.maxCalm ?? 18;
+      s.calm = s.calm ?? s.maxCalm;
+      s.inv = s.inv ?? {};
+      s.quests = s.quests ?? {};
+      s.flags = s.flags ?? {};
+      s.log = s.log ?? [];
+      s.learned = s.learned ?? []; // {from,to,tag}
+      s.inBattle = s.inBattle ?? false;
+      s.battle = s.battle ?? null;
+      s.prevLoc = s.prevLoc ?? null;
+      return s;
+    }
+  }catch(e){}
   return {
     name:"",
-    city:"c1",
-    loc:"plaza",
-    hp:3, hpMax:3,
-    em:0, bd:0, cl:0, rep:0,
-    coin:3,
-    skills:[],
-    inv:[],
+    loc:"intro",
+    rep:0,
+    maxCalm:18,
+    calm:18,
+    inv:{},
     quests:{},
-    badges:[],
-    flags:{},
-    rewrites:[],  // {original, rewrite, score, time}
-    combat:null,  // {active, enemy:{...}, focus, focusMax, turn, log:[]}
-    ending:null,  // {type, title, explain}
-    hwCode:null
+    flags:{city2Unlocked:false, city3Unlocked:false, finalUnlocked:false},
+    learned:[],
+    log:["[--:--] • 歡迎來到話語RPG。"],
+    inBattle:false,
+    battle:null,
+    prevLoc:null,
   };
 }
 
-/* ===========================
-   UI
-=========================== */
-function statusTag(){
-  if(!S) return {cls:"tG", txt:"🟢"};
-  if(S.hp<=1) return {cls:"tR", txt:"🔴 心力偏低"};
-  if(S.rep<0) return {cls:"tY", txt:"🟡 容易踩線"};
-  return {cls:"tG", txt:"🟢 狀態OK"};
+/** ---------- UI 綁定 ---------- */
+$("btnReset").addEventListener("click", ()=>{
+  if(confirm("確定要重置存檔嗎？（學生平板常用）")) hardReset();
+});
+$("btnSave").addEventListener("click", ()=>{ autosave(); addLog("已手動存檔。","good"); });
+$("btnHelp").addEventListener("click", ()=>openHelp());
+$("btnHW").addEventListener("click", ()=>openHW());
+$("btnCloseHelp").addEventListener("click", ()=>closeHelp());
+$("btnCloseHW").addEventListener("click", ()=>closeHW());
+
+function openHelp(){ $("helpModal").classList.add("open"); }
+function closeHelp(){ $("helpModal").classList.remove("open"); }
+function openHW(autoFinalize=false){
+  ensureThreeLearnings();
+  renderHWTable(autoFinalize);
+  $("hwModal").classList.add("open");
 }
-function badge(b){
-  if(!S.badges.includes(b)){
-    S.badges.push(b);
-    addLog(`獲得徽章：${b}`);
+function closeHW(){ $("hwModal").classList.remove("open"); }
+
+/** ---------- 任務/道具/數值 ---------- */
+function rep(delta){
+  S.rep = clamp(S.rep + delta, -30, 30);
+}
+function calm(delta){
+  S.calm = clamp(S.calm + delta, 0, S.maxCalm);
+}
+
+function addItem(id, qty=1){
+  S.inv[id] = (S.inv[id]||0) + qty;
+  addLog(`獲得道具：${ITEMS[id].name} ×${qty}`,"good");
+}
+function hasItem(id){ return (S.inv[id]||0) > 0; }
+function addItemMaybe(id){
+  // 避免堆太多：沒有才給
+  if(!hasItem(id)){
+    addItem(id, 1);
   }
 }
-function unlockSkill(k){
-  if(!S.skills.includes(k)){
-    S.skills.push(k);
-    addLog(`學會技能：${SKILL_NAMES[k]||k}`);
-  }
-}
-function unlockQuest(k){
-  if(!S.quests[k]){
-    const total = QUESTS_DEF[k]?.steps ?? 1;
-    S.quests[k] = {done:0,total};
-    addLog(`接到任務：${QUESTS_DEF[k]?.name || k}`);
-  }
-}
-function progressQuest(k, n=1){
-  if(!S.quests[k]) return;
-  const total = S.quests[k].total;
-  S.quests[k].done = clamp(S.quests[k].done + n, 0, total);
-  if(S.quests[k].done >= total){
-    addLog(`任務完成：${QUESTS_DEF[k]?.name || k}`);
-  }
-}
-function addItem(it){
-  S.inv.push(it);
-  addLog(`獲得道具：${it}`);
-}
-function useItem(it){
-  const i = S.inv.indexOf(it);
-  if(i>=0){ S.inv.splice(i,1); return true; }
-  return false;
-}
-function autoUseStickerIfNeed(){
-  if(S.inv.includes("修復貼紙")){
-    useItem("修復貼紙");
-    addLog("使用修復貼紙：抵消一次扣心力。");
-    return true;
-  }
-  return false;
-}
-function protectReputationOnce(){
-  if(S.inv.includes("語氣盾")){
-    useItem("語氣盾");
-    addLog("語氣盾生效：名聲下降被抵消（一次）。");
-    return true;
-  }
-  return false;
-}
+function invHasPassive(id){ return hasItem(id) && ITEMS[id].passive; }
 
-function render(){
-  $("pName").textContent = S?.name || "—";
-  $("hp").textContent = S ? `${S.hp}/${S.hpMax}` : "—";
-  $("em").textContent = S?.em ?? "—";
-  $("bd").textContent = S?.bd ?? "—";
-  $("cl").textContent = S?.cl ?? "—";
-  $("rep").textContent = S?.rep ?? "—";
-  $("coin").textContent = S?.coin ?? "—";
-  $("chapter").textContent = S ? WORLD[S.city].name : "—";
+function hasQuest(qid){ return !!S.quests[qid]; }
+function questDone(qid){ return hasQuest(qid) && S.quests[qid].done >= S.quests[qid].total; }
 
-  // status tag
-  const st = statusTag();
-  $("statusTag").className = `tag ${st.cls}`;
-  $("statusTag").textContent = st.txt;
-
-  // city tabs
-  const tabs = $("cityTabs");
-  tabs.innerHTML="";
-  Object.values(WORLD).forEach(c=>{
-    const el = document.createElement("span");
-    const isUnlocked = c.unlocked || S.flags[`unlocked_${c.id}`] || c.id==="c1";
-    el.className = "tab" + (S.city===c.id ? " on":"") + (!isUnlocked ? " lock":"");
-    el.textContent = isUnlocked ? c.name : `🔒 ${c.name}`;
-    el.onclick = ()=>{
-      if(!isUnlocked) return;
-      S.city = c.id;
-      // 預設落點
-      const firstLoc = Object.keys(WORLD[c.id].locations)[0];
-      S.loc = firstLoc;
-      addLog(`進入城市：${WORLD[c.id].name}`);
-      render();
-      showLocation();
-    };
-    tabs.appendChild(el);
-  });
-
-  // skills
-  if(!S.skills.length) $("skills").textContent = "尚未學會技能（去城市的學習點）。";
-  else $("skills").innerHTML = S.skills.map(k=>`• ${SKILL_NAMES[k]||k}`).join("<br>");
-
-  // quests
-  const qk = Object.keys(S.quests);
-  if(!qk.length){
-    $("quests").textContent = "尚未接任務（先在界線之城完成章1）。";
-  }else{
-    $("quests").innerHTML = qk.map(k=>{
-      const q = S.quests[k];
-      const def = QUESTS_DEF[k];
-      return `• <b>${def?.name || k}</b>（${q.done}/${q.total}）<br><span class="muted">${def?.desc||""}</span>`;
-    }).join("<br><br>");
-  }
-
-  // inv
-  if(!S.inv.length) $("inv").textContent = "背包是空的。";
-  else $("inv").innerHTML = S.inv.map(it=>`• <b>${it}</b>：${ITEM_DESC[it]||""}`).join("<br>");
-
-  // rewrites
-  if(!S.rewrites.length){
-    $("rewrites").textContent = "尚未提交改寫。";
-  }else{
-    const last = S.rewrites.slice(-3).reverse();
-    $("rewrites").innerHTML = last.map(r=>`• (${r.score}分) ${esc(r.original)} → <b>${esc(r.rewrite)}</b>`).join("<br>");
-  }
-
-  // badges
-  $("badges").innerHTML="";
-  S.badges.forEach(b=>{
-    const span = document.createElement("span");
-    span.className="badge";
-    span.textContent=b;
-    $("badges").appendChild(span);
-  });
-
-  // map
-  const map = $("map");
-  map.innerHTML="";
-  const city = WORLD[S.city];
-  Object.entries(city.locations).forEach(([id,loc])=>{
-    const el = document.createElement("span");
-    el.className = "loc" + (S.loc===id ? " on":"");
-    el.textContent = loc.name;
-    el.onclick = ()=>{ S.loc=id; addLog(`移動到：${loc.name}`); showLocation(); render(); };
-    map.appendChild(el);
-  });
-
-  $("locName").textContent = city.locations[S.loc]?.name || "—";
-
-  // mode
-  $("mode").textContent = (S.combat && S.combat.active) ? "戰鬥" : "探索";
-}
-
-/* ===========================
-   探索：顯示地點
-=========================== */
-function showLocation(){
-  if(!S) return;
-  if(S.combat && S.combat.active){ renderCombat(); return; }
-
-  const city = WORLD[S.city];
-  const loc = city.locations[S.loc];
-
-  $("story").textContent = loc.desc + "\n\n你要做什麼？";
-  const box = $("choices");
-  box.innerHTML = "";
-
-  loc.actions.forEach(a=>{
-    const btn = document.createElement("button");
-    btn.textContent = a.label;
-    btn.className = "warn";
-    if(a.type==="battle") btn.className="bad";
-    if(a.type==="skill" || a.type==="study") btn.className="good";
-    btn.onclick = ()=>doAction(a);
-    box.appendChild(btn);
-  });
-
-  // 城市介紹（第一次進城）
-  const introFlag = `intro_${S.city}`;
-  if(!S.flags[introFlag]){
-    S.flags[introFlag]=true;
-    addLog(`章節提示：${WORLD[S.city].intro.split("\n")[0]}`);
-    $("story").textContent = WORLD[S.city].intro + "\n\n（從地點按鈕開始行動）";
-  }
-
-  // 心力提示
-  if(S.hp<=1){
-    const note = document.createElement("div");
-    note.className="mini";
-    note.textContent="（你心力偏低：去修復神殿的水池休息，或買修復貼紙。）";
-    box.appendChild(note);
-  }
-
-  render();
-}
-
-function doAction(a){
-  if(a.type==="move"){
-    S.loc = a.to;
-    addLog(`移動到：${WORLD[S.city].locations[a.to].name}`);
-    showLocation();
-    render();
+function startQuest(qid){
+  if(hasQuest(qid)){
+    addLog("你已經接過這個任務了。","warn");
     return;
   }
-  if(a.type==="talk"){
-    talk(a.id);
-    return;
-  }
-  if(a.type==="event"){
-    runEvent(a.id);
-    return;
-  }
-  if(a.type==="study"){
-    runStudy(a.id);
-    return;
-  }
-  if(a.type==="skill"){
-    unlockSkill(a.id);
-    // 章節任務關聯
-    if(a.id==="skill_redirect") badge("🎯 笑點轉移者");
-    if(a.id==="skill_fact_need") badge("🧩 需求句學徒");
-    if(a.id==="skill_repair_full") badge("🕊️ 修復高手");
-    showLocation();
-    render();
-    return;
-  }
-  if(a.type==="shop"){
-    openShop();
-    return;
-  }
-  if(a.type==="rest"){
-    S.hp = clamp(S.hp+1,0,S.hpMax);
-    addLog("休息：心力 +1");
-    showLocation();
-    render();
-    return;
-  }
-  if(a.type==="summary"){
-    openSummary();
-    return;
-  }
-  if(a.type==="battle"){
-    startCombat(a.enemy);
-    return;
-  }
+  const q = QUESTS[qid];
+  S.quests[qid] = {
+    title:q.title,
+    desc:q.desc,
+    total:q.total,
+    done:0,
+    steps: JSON.parse(JSON.stringify(q.steps))
+  };
+  addLog(`已接任務：${q.title}`,"good");
+  autosave();
+  showLocation();
 }
 
-/* ===========================
-   對話/事件（每城市一條主線）
-=========================== */
-function talk(id){
-  // 用簡單對話（不做複雜樹狀，改成任務引導）
-  if(id==="c1_mentor"){
-    unlockQuest("q_c1");
-    $("story").textContent =
-`守門人說：\n「在這座城，『以為自己幽默』最容易變成傷害。\n你要做到兩件事：\n1) 去留言牆回應受傷便條（修復）\n2) 打贏一次起鬨怪（話語戰鬥）\n\n做完就能前往『直白荒原』。」`;
-    const box = $("choices"); box.innerHTML="";
-    addBtn(box,"好，我去做。","primary",()=>showLocation());
-    render();
-    return;
+function complete(qid, stepKey){
+  if(!hasQuest(qid)) return;
+  const q = S.quests[qid];
+  if(q.steps && stepKey in q.steps){
+    if(q.steps[stepKey]) return; // already done
+    q.steps[stepKey] = true;
+    q.done++;
+    if(q.done >= q.total){
+      q.done = q.total;
+      addLog(`任務完成：${q.title}`,"good");
+      // trigger onDone
+      const base = QUESTS[qid];
+      if(base && base.onDone) base.onDone();
+    }else{
+      addLog(`任務進度：${q.title}（${q.done}/${q.total}）`,"good");
+    }
   }
+  autosave();
 }
 
-function runEvent(id){
-  if(id==="c1_wall"){
-    unlockQuest("q_c1");
-    $("story").textContent =
-`🧱 留言牆便條：\n「他說『我只是開玩笑』，但我回去一直想，覺得自己很差。」\n\n你要怎麼回應？（選一個）`;
-    const box = $("choices"); box.innerHTML="";
-
-    addBtn(box,"🟢 同理+修復：我懂你會痛。那句不該那樣說。你希望怎麼被對待？","good",()=>{
-      S.em += 3; S.rep += 2; S.cl += 1;
-      unlockSkill("skill_repair_full");
-      addItem("共感碎片");
-      badge("🧱 留言牆修復者");
-      progressQuest("q_c1",1);
-      addLog("你做了『先顧感受』的修復回應。");
-      checkUnlockCities();
-      showLocation(); render();
-    });
-
-    addBtn(box,"🟡 給策略：他可能沒惡意，但你可以說界線（下次先征詢）","warn",()=>{
-      S.cl += 2; S.rep += 1;
-      progressQuest("q_c1",1);
-      addLog("你給了策略，但情緒照顧較少。");
-      checkUnlockCities();
-      showLocation(); render();
-    });
-
-    addBtn(box,"🔴 否定：你不要想太多啦","bad",()=>{
-      const saved = autoUseStickerIfNeed();
-      if(!saved) S.hp = clamp(S.hp-1,0,S.hpMax);
-      S.rep -= 2;
-      addLog("你否定感受，傷口更深。");
-      showLocation(); render();
-    });
-
-    render();
-    return;
+function questHint(qid){
+  if(!hasQuest(qid)) return "你還沒接任務：先跟 NPC 接任務，才會有進度。";
+  const q = S.quests[qid];
+  const parts = [];
+  if(qid==="q_c1"){
+    parts.push(q.steps.note ? "✅ 留言牆修復" : "⬜ 去留言牆做修復回應");
+    parts.push(q.steps.battle ? "✅ 起鬨怪已處理" : "⬜ 打贏一次起鬨怪");
   }
-
-  if(id==="c2_scene"){
-    unlockQuest("q_c2");
-    $("story").textContent =
-`🎭 你看到一段衝突：\nA：「我只是實話實說你很笨。」\nB沉默。\n\n你要怎麼介入？`;
-    const box = $("choices"); box.innerHTML="";
-
-    addBtn(box,"🟢 先停+改寫：先等等。你是卡在哪一步？我可以幫你拆解。","good",()=>{
-      S.em += 2; S.cl += 2; S.rep += 2;
-      addItem("共感碎片");
-      badge("🛡️ 停下來的人");
-      progressQuest("q_c2",1);
-      addLog("你把『人身評價』轉成『具體協助』。");
-      checkUnlockCities();
-      showLocation(); render();
-    });
-
-    addBtn(box,"🟡 私下跟A說：你剛剛那句會刺到人","warn",()=>{
-      S.cl += 1; S.rep += 1;
-      progressQuest("q_c2",1);
-      addLog("你選擇私下提醒，保留面子。");
-      checkUnlockCities();
-      showLocation(); render();
-    });
-
-    addBtn(box,"🔴 不介入：算了不要管","bad",()=>{
-      S.rep -= 1;
-      addLog("你離開現場，衝突未被修復。");
-      showLocation(); render();
-    });
-
-    render();
-    return;
+  if(qid==="q_c2"){
+    parts.push(q.steps.rewrite ? "✅ 直白改寫" : "⬜ 去直白試煉石做改寫");
+    parts.push(q.steps.battle ? "✅ 嘲諷怪已處理" : "⬜ 打贏一次嘲諷怪");
   }
-
-  if(id==="c3_ritual"){
-    unlockQuest("q_c3");
-    $("story").textContent =
-`🕯️ 修復儀式：\n請選一句你願意練的修復句。\n（選完會學到技能，並得到共感碎片）`;
-    const box = $("choices"); box.innerHTML="";
-
-    addBtn(box,"🟢 我剛剛那句不太好，我收回，對不起。","good",()=>{
-      unlockSkill("skill_repair_full");
-      S.em += 2; S.rep += 2;
-      addItem("共感碎片");
-      progressQuest("q_c3",1);
-      badge("🕊️ 修復宣言者");
-      addLog("你選擇了『收回+道歉』的力量。");
-      checkUnlockCities();
-      showLocation(); render();
-    });
-
-    addBtn(box,"🟢 我想確認：你剛剛是不是不舒服？如果是我先停。","good",()=>{
-      unlockSkill("skill_pause_check");
-      S.em += 2; S.rep += 1; S.cl += 1;
-      addItem("共感碎片");
-      progressQuest("q_c3",1);
-      badge("⏸️ 先停的人");
-      addLog("你學會先停下來，避免擴大傷害。");
-      checkUnlockCities();
-      showLocation(); render();
-    });
-
-    render();
-    return;
+  if(qid==="q_c3"){
+    parts.push(q.steps.r1 ? "✅ 門一完成" : "⬜ 門一：幽默變傷人");
+    parts.push(q.steps.r2 ? "✅ 門二完成" : "⬜ 門二：直白變刺");
+    parts.push(q.steps.r3 ? "✅ 門三完成" : "⬜ 門三：起鬨帶風向");
   }
+  return `任務提示：\n${parts.join("\n")}`;
 }
 
-/* ===========================
-   改寫練習（作業會抓這裡的三句）
-=========================== */
-function runStudy(id){
-  let original = "";
-  let tip = "";
-  if(id==="study_fact"){
-    original = "你很吵欸。";
-    tip = "提示：用「我需要…你可以…嗎？」或「我想專心…」";
-  }else if(id==="study_blunt"){
-    original = "你很煩欸不要再問了。";
-    tip = "提示：先說自己狀態＋提出時間/方式（晚點/我需要5分鐘）。";
-  }else{
-    original = "我只是開玩笑啦。";
-    tip = "提示：改成『收回+道歉』或『確認對方感受』。";
-  }
-
-  $("story").textContent =
-`✍️ 改寫練習\n原句：『${original}』\n請把它改成「有界線、有效但不刺」的一句話。\n\n${tip}\n（按提交後會自動評分並存入作業卡）`;
-
-  const box = $("choices"); box.innerHTML="";
-  const ta = document.createElement("textarea");
-  ta.placeholder = "請輸入你的改寫…";
-  box.appendChild(ta);
-
-  addBtn(box,"提交改寫","primary",()=>{
-    const t = (ta.value||"").trim();
-    if(!t){ addLog("你沒有輸入改寫。"); return; }
-    const score = scoreRewrite(t);
-    S.rewrites.push({original, rewrite:t, score, time:Date.now()});
-    addLog(`改寫已提交：${score}分`);
-    // 小獎勵
-    if(score>=8){ S.rep+=1; S.em+=1; badge("✍️ 改寫高手"); }
-    else if(score>=6){ S.cl+=1; }
-    else { S.cl+=1; }
-    // 任務進度（章2）
-    if(S.city==="c2"){ unlockQuest("q_c2"); progressQuest("q_c2",1); }
-    showLocation(); render();
-  });
-
-  addBtn(box,"回到地點","warn",()=>{ showLocation(); render(); });
-
-  render();
+/** ---------- 學習紀錄（作業三句） ---------- */
+function recordLearning(from, to, tag="改寫"){
+  // 避免重複太多：同一句 from 不重複收
+  if(S.learned.some(x=>x.from===from)) return;
+  S.learned.push({from,to,tag});
+  // 名聲/冷靜微調：已由呼叫處處理
+  autosave();
 }
 
-function scoreRewrite(t){
-  // 0-10 快速評分（關鍵字 + 扣分詞）
-  const good = ["我需要","可以嗎","你可以","我想","我現在","先","晚點","整理","確認","不好意思","謝謝","對不起","收回","我會注意","我擔心","我希望"];
-  const bad  = ["閉嘴","煩死","滾","白痴","你就是","你本來就","活該","別再","吵死"];
-  let s = 5;
-  good.forEach(w=>{ if(t.includes(w)) s += 1; });
-  bad.forEach(w=>{ if(t.includes(w)) s -= 2; });
-  if(t.length>=10) s += 1;
-  if(t.includes("你很") && !t.includes("你可以") && !t.includes("我需要")) s -= 1; // 避免貼標籤句
-  return clamp(s,0,10);
-}
-
-/* ===========================
-   商店
-=========================== */
-function openShop(){
-  $("story").textContent =
-`🪙 酒館商店\n你有 ${S.coin} 幣\n可購買：\n1) 修復貼紙（2幣）：抵消一次扣心力\n2) 語氣盾（2幣）：抵消一次名聲下降\n\n要買嗎？`;
-  const box = $("choices"); box.innerHTML="";
-
-  addBtn(box,"買 修復貼紙（-2幣）","good",()=>{
-    if(S.coin<2){ addLog("錢不夠。"); return; }
-    S.coin-=2; addItem("修復貼紙");
-    showLocation(); render();
-  });
-
-  addBtn(box,"買 語氣盾（-2幣）","good",()=>{
-    if(S.coin<2){ addLog("錢不夠。"); return; }
-    S.coin-=2; addItem("語氣盾");
-    showLocation(); render();
-  });
-
-  addBtn(box,"先不買","warn",()=>{ showLocation(); render(); });
-}
-
-/* ===========================
-   戰鬥系統（非暴力話語戰鬥）
-=========================== */
-function startCombat(enemyId){
-  const base = ENEMIES[enemyId];
-  if(!base) return;
-
-  // 接任務對應
-  if(S.city==="c1") unlockQuest("q_c1");
-  if(S.city==="c2") unlockQuest("q_c2");
-  if(S.city==="c3") unlockQuest("q_c3");
-
-  S.combat = {
-    active:true,
-    enemy:{
-      id:base.id,
-      name:base.name,
-      hp:base.max,
-      max:base.max,
-      desc:base.desc,
-      step:0,
-      pattern:base.pattern.slice()
+function ensureThreeLearnings(){
+  // 如果不足三句，用「你可能需要」模板補齊
+  const templates = [
+    {
+      from:"你不要那麼玻璃心啦（開玩笑啦）",
+      to:"我剛剛那句可能讓你不舒服，對不起。我想知道哪一句讓你受傷，讓我調整。"
     },
-    focus:3,
-    focusMax:3,
-    turn:0,
-    log:[`遭遇：${base.name}！`, "（提示：這不是打人，是把場面『說回來』。）"],
-    reward: JSON.parse(JSON.stringify(base.reward))
-  };
-
-  addLog(`進入戰鬥：${base.name}`);
-  renderCombat();
-  render();
+    {
+      from:"我只是講事實，你自己接受。",
+      to:"我想把事實說清楚，也想顧到你的感受。我可以換個方式說，讓你比較好接住。"
+    },
+    {
+      from:"大家不要理他啦～他就愛演。",
+      to:"先停一下。我們把焦點放回事情本身：現在要解決的是什麼？"
+    }
+  ];
+  let i=0;
+  while(S.learned.length < 3 && i<templates.length){
+    const t = templates[i++];
+    if(!S.learned.some(x=>x.from===t.from)){
+      S.learned.push({from:t.from, to:t.to, tag:"補齊"});
+    }
+  }
+  // 只保留前 6 筆避免太長（作業只需要 3）
+  if(S.learned.length > 6) S.learned = S.learned.slice(0,6);
+  autosave();
 }
 
-function renderCombat(){
-  $("mode").textContent="戰鬥";
-
-  const ctx = S.combat;
-  const e = ctx.enemy;
-
-  // 主區域改成戰鬥 UI
-  const area = $("mainArea");
-  area.innerHTML = `
-    <div class="arena">
-      <div class="card2">
-        <div class="kicker">敵方</div>
-        <div class="nameBig">${esc(e.name)}</div>
-        <div class="mini">${esc(e.desc)}</div>
-        <div class="divider"></div>
-        <div class="mini">冷靜值：<b>${e.hp}/${e.max}</b></div>
-        <div class="hpbar"><div class="hpfill" id="ehp" style="background:rgba(239,68,68,.85);width:${Math.max(0, (e.hp/e.max)*100)}%"></div></div>
-        <div class="divider"></div>
-        <div class="mini">敵方行為模式：${esc(e.pattern.join(" → "))}</div>
-      </div>
-
-      <div class="card2">
-        <div class="kicker">你</div>
-        <div class="nameBig">${esc(S.name)}</div>
-        <div class="mini">心力：<b>${S.hp}/${S.hpMax}</b>　名聲：<b>${S.rep}</b>　共感：<b>${S.em}</b></div>
-        <div class="divider"></div>
-        <div class="mini">專注：<b>${ctx.focus}/${ctx.focusMax}</b>（技能會消耗專注）</div>
-        <div class="hpbar"><div class="hpfill" id="fhp" style="background:rgba(34,197,94,.85);width:${Math.max(0, (ctx.focus/ctx.focusMax)*100)}%"></div></div>
-        <div class="divider"></div>
-        <div class="title">可用話語技能</div>
-        <div class="skillsGrid" id="skillBtns"></div>
-      </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="title">戰鬥訊息</div>
-    <div class="box combatlog" id="combatlog"></div>
-
-    <div class="divider"></div>
-
-    <div class="choice">
-      <button class="warn" id="btnRun">🏃 先撤退（-1名聲）</button>
-      <button class="good" id="btnTip">💡 看提示（戰鬥口訣）</button>
-    </div>
+function renderHWTable(autoFinalize=false){
+  const top3 = S.learned.slice(0,3);
+  let html = `
+    <tr>
+      <th style="width:6ch">#</th>
+      <th>原句（可能傷人）</th>
+      <th>安全改寫（同理/界線/轉焦點）</th>
+    </tr>
   `;
-
-  // 技能按鈕：只顯示符合 req 的
-  const btnBox = document.getElementById("skillBtns");
-  btnBox.innerHTML="";
-  COMBAT_SKILLS.forEach(sk=>{
-    const allowed = (!sk.req) || S.skills.includes(sk.req);
-    if(!allowed) return;
-    const b = document.createElement("button");
-    b.className = "skillBtn " + (sk.cost>=2 ? "bad" : "good");
-    b.textContent = `${sk.name}${sk.cost?`（-${sk.cost}專注）`:""}`;
-    b.title = sk.desc;
-
-    b.onclick = ()=>{
-      if(!ctx.active) return;
-      if(sk.cost>ctx.focus){
-        ctx.log.push("你的專注不夠，先深呼吸或換技能。");
-        paintCombatLog();
-        return;
-      }
-      // 玩家回合
-      ctx.focus -= sk.cost;
-      sk.use(ctx);
-
-      // 勝負判定（玩家回合後）
-      if(checkCombatEnd()) return;
-
-      // 敵方回合
-      enemyTurn();
-
-      // 再判定
-      checkCombatEnd();
-      paintCombatLog();
-      render(); // 更新左側狀態
-    };
-
-    btnBox.appendChild(b);
+  top3.forEach((x,idx)=>{
+    html += `
+      <tr>
+        <td class="mono">${idx+1}</td>
+        <td>「${escapeHtml(x.from)}」</td>
+        <td>「${escapeHtml(x.to)}」</td>
+      </tr>
+    `;
   });
 
-  // 其他按鈕
-  document.getElementById("btnRun").onclick = ()=>{
-    if(!ctx.active) return;
-    S.rep -= 1;
-    ctx.log.push("你選擇撤退：名聲 -1（下次再來）");
-    endCombat(false);
-  };
-  document.getElementById("btnTip").onclick = ()=>{
-    ctx.log.push("提示：先停 → 描述事實/需求 → 給選擇；需要時用『收回+道歉』。");
-    paintCombatLog();
-  };
+  // 若 autoFinalize：再加上簡短反思區
+  if(autoFinalize){
+    html += `
+      <tr>
+        <th colspan="3">反思（可選）</th>
+      </tr>
+      <tr>
+        <td colspan="3" class="small">
+          我的名聲：<b>${S.rep}</b>（${S.rep>=12 ? "偏和平線" : "需要更安全"}）
+          ／ 我學到的重點：把幽默放回「事」、把直白變成「界線句」、止住「起鬨帶風向」。
+        </td>
+      </tr>
+    `;
+  }
 
-  paintCombatLog();
+  $("hwTable").innerHTML = html;
 }
 
-function paintCombatLog(){
-  const ctx = S.combat;
-  if(!ctx) return;
-  const box = document.getElementById("combatlog");
-  box.innerHTML = ctx.log.slice(-12).map(x=>`• ${esc(x)}`).join("<br>");
-  // 更新血條
-  const e = ctx.enemy;
-  const ehp = document.getElementById("ehp");
-  if(ehp) ehp.style.width = `${Math.max(0,(e.hp/e.max)*100)}%`;
-  const fhp = document.getElementById("fhp");
-  if(fhp) fhp.style.width = `${Math.max(0,(ctx.focus/ctx.focusMax)*100)}%`;
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/** ---------- 進出場景 ---------- */
+function go(locId){
+  S.loc = locId;
+  S.inBattle = false;
+  S.battle = null;
+  S.prevLoc = null;
+  showLocation();
+  autosave();
+}
+
+function showLocation(){
+  // intro 特殊處理
+  if(S.loc==="intro"){
+    $("sceneTitle").textContent = "開始冒險";
+    $("sceneTag").textContent = "#intro";
+    $("story").textContent =
+`在這個世界，怪物不是拳頭，而是「話」。
+有人自以為幽默，卻把人放進笑點裡。
+有人太直白，卻把真話當成刀。
+
+你要練的是：
+1) 幽默對事，不對人
+2) 直白要有界線與同理
+3) 會修復，才是真的強
+
+請輸入你的暱稱開始：`;
+    const box=$("choices"); box.innerHTML="";
+    const input = document.createElement("input");
+    input.placeholder="輸入暱稱（例如：國204-17）";
+    input.style.width="100%";
+    input.style.padding="10px 12px";
+    input.style.borderRadius="12px";
+    input.style.border="1px solid rgba(42,58,117,.65)";
+    input.style.background="rgba(0,0,0,.18)";
+    input.style.color="var(--text)";
+    input.value = S.name || "";
+    box.appendChild(input);
+
+    const startBtn = document.createElement("button");
+    startBtn.className="primary";
+    startBtn.textContent="進入界線之城";
+    startBtn.onclick=()=>{
+      const v = (input.value||"").trim();
+      S.name = v ? v : "無名旅人";
+      addLog(`玩家登入：${S.name}`,"good");
+      S.loc="c1_gate";
+      showLocation();
+      autosave();
+    };
+    box.appendChild(startBtn);
+
+    $("hint").style.display="none";
+    return;
+  }
+
+  // 正常地點
+  const L = LOC[S.loc];
+  if(!L){
+    // fallback
+    S.loc="intro";
+    showLocation();
+    return;
+  }
+  $("sceneTitle").textContent = L.title;
+  $("sceneTag").textContent = `#${S.loc}`;
+
+  $("story").textContent = L.text;
+  const box=$("choices"); box.innerHTML="";
+  const cs = L.choices ? L.choices() : [];
+  cs.forEach(el=>box.appendChild(el));
+
+  const h = L.hint ? L.hint() : "";
+  if(h){
+    $("hint").style.display="block";
+    $("hint").textContent = h;
+  }else{
+    $("hint").style.display="none";
+  }
+
+  render(); // 更新側欄等
+}
+
+/** ---------- 產生按鈕 ---------- */
+function btn(text, type, onClick){
+  const b=document.createElement("button");
+  b.textContent=text;
+  if(type) b.classList.add(type);
+  b.onclick=onClick;
+  return b;
+}
+
+/** ---------- NPC 對話引導 ---------- */
+function talkGateGuide(){
+  const q = S.quests.q_c1;
+  let msg = "守門人說：\n";
+  if(!q) msg += "「你還沒接任務喔。」";
+  else{
+    msg += `「你的進度：${q.done}/${q.total}\n`;
+    msg += (q.steps.note ? "✅ 留言牆已修復\n" : "⬜ 去留言牆做修復回應\n");
+    msg += (q.steps.battle ? "✅ 起鬨怪已處理\n" : "⬜ 去廣場打贏起鬨怪\n");
+    msg += "完成就能去直白荒原。」";
+  }
+  $("story").textContent = msg;
+  $("choices").innerHTML="";
+  $("choices").appendChild(btn("回城門選單","primary",()=>showLocation()));
+}
+
+function talkC2Guide(){
+  const q = S.quests.q_c2;
+  let msg = "嚮導說：\n";
+  if(!q) msg += "「你還沒接任務喔。」";
+  else{
+    msg += `「你的進度：${q.done}/${q.total}\n`;
+    msg += (q.steps.rewrite ? "✅ 直白改寫完成\n" : "⬜ 去直白試煉石完成改寫\n");
+    msg += (q.steps.battle ? "✅ 嘲諷怪已處理\n" : "⬜ 去沙丘打贏嘲諷怪\n");
+    msg += "完成就能去修復神殿。」";
+  }
+  $("story").textContent = msg;
+  $("choices").innerHTML="";
+  $("choices").appendChild(btn("回入口選單","primary",()=>showLocation()));
+}
+
+function talkC3Guide(){
+  const q = S.quests.q_c3;
+  let msg = "神官說：\n";
+  if(!q) msg += "「你還沒接任務喔。」";
+  else{
+    msg += `「你的進度：${q.done}/${q.total}\n`;
+    msg += (q.steps.r1 ? "✅ 門一完成\n" : "⬜ 門一未完成\n");
+    msg += (q.steps.r2 ? "✅ 門二完成\n" : "⬜ 門二未完成\n");
+    msg += (q.steps.r3 ? "✅ 門三完成\n" : "⬜ 門三未完成\n");
+    msg += "完成三門，就能看結局。」";
+  }
+  $("story").textContent = msg;
+  $("choices").innerHTML="";
+  $("choices").appendChild(btn("回外殿選單","primary",()=>showLocation()));
+}
+
+/** ---------- 戰鬥系統（不暴力） ---------- */
+function startBattle(type){
+  // 存回城點
+  S.prevLoc = S.loc;
+  S.inBattle = true;
+
+  const enemy = makeEnemy(type);
+  S.battle = {
+    type,
+    enemy,
+    player:{
+      calm: S.calm,
+      maxCalm: S.maxCalm,
+      shield:0
+    },
+    noise: enemy.maxNoise,
+    log: [`你遇到 ${enemy.name}。它的招式是「${enemy.style}」。`],
+    skipEnemy:false,
+    ended:false,
+    win:false
+  };
+  renderBattle();
+  autosave();
+}
+
+function makeEnemy(type){
+  if(type==="heckler"){
+    return {
+      name:"起鬨怪",
+      style:"帶風向、讓人被笑",
+      maxNoise: 18,
+      baseDmg: 4,
+      reward:{rep:+6, item:"calm_badge"},
+      quest:{qid:"q_c1", step:"battle"}
+    };
+  }
+  if(type==="taunter"){
+    return {
+      name:"嘲諷怪",
+      style:"挖苦、酸言酸語",
+      maxNoise: 20,
+      baseDmg: 5,
+      reward:{rep:+7, item:"pause_bell"},
+      quest:{qid:"q_c2", step:"battle"}
+    };
+  }
+  return {
+    name:"雜音怪",
+    style:"亂入",
+    maxNoise: 16,
+    baseDmg: 4,
+    reward:{rep:+4, item:"calm_badge"}
+  };
+}
+
+function renderBattle(){
+  const B = S.battle;
+  if(!B){ S.inBattle=false; showLocation(); return; }
+
+  $("sceneTitle").textContent = `戰鬥（不暴力）｜${B.enemy.name}`;
+  $("sceneTag").textContent = `#battle_${B.enemy.name}`;
+
+  const empathyReduce = invHasPassive("empathy_plug") ? 2 : 0;
+
+  $("story").textContent =
+`你正在用「話語技能」對抗 ${B.enemy.name}。
+目標：把噪音值降到 0（讓現場降溫），同時保持自己的冷靜值。
+
+你的冷靜值：${B.player.calm}/${B.player.maxCalm}
+怪物噪音值：${B.noise}/${B.enemy.maxNoise}
+（同理耳塞效果：${empathyReduce>0 ? "開啟（-2傷害）" : "未啟用"}）`;
+
+  const box = $("choices"); box.innerHTML="";
+
+  if(B.ended){
+    const endText = B.win
+      ? `你贏了：你沒有跟著起鬨，也沒有用刺傷人。\n你把現場降溫，拿到獎勵。`
+      : `你輸了：你被噪音牽著走，冷靜值歸零。\n但你可以回去再練一次。`;
+
+    const div = document.createElement("div");
+    div.className="hint";
+    div.textContent=endText;
+    box.appendChild(div);
+
+    box.appendChild(btn("↩ 回到城市","primary",()=>exitBattle()));
+    box.appendChild(btn("📸 看作業截圖（3句改寫）","",()=>openHW()));
+    return;
+  }
+
+  // 技能
+  box.appendChild(btn("🗣 我訊息：描述自己感受（穩定）","primary",()=>useSkill("i_message")));
+  box.appendChild(btn("🧱 界線句：先停一下、我需要空間（強力降溫）","",()=>useSkill("boundary")));
+  box.appendChild(btn("🧠 同理反問：你想達成什麼？（讓對方慢下來）","",()=>useSkill("empathy")));
+  box.appendChild(btn("😄 幽默改寫：把笑點放回事情（看情況）","",()=>useSkill("reframe")));
+  box.appendChild(btn("🎒 使用道具","",()=>openItemMenu()));
+  box.appendChild(btn("🏃 先撤退（不扣分）","ghost",()=>exitBattle(true)));
+
+  // 戰鬥紀錄
+  $("hint").style.display="block";
+  $("hint").textContent = "戰鬥提示：選一個話語技能 → 你行動後怪物會回擊。你隨時可以撤退。";
+
+  render();
+  autosave();
+}
+
+function openItemMenu(){
+  const B = S.battle;
+  $("story").textContent += `\n\n（選擇要用的道具）`;
+  const box = $("choices"); box.innerHTML="";
+  const usable = Object.keys(S.inv).filter(k=>S.inv[k]>0 && ITEMS[k] && typeof ITEMS[k].use==="function");
+  if(usable.length===0){
+    box.appendChild(btn("（你沒有可用道具）回去","primary",()=>renderBattle()));
+    return;
+  }
+  usable.forEach(id=>{
+    const it = ITEMS[id];
+    box.appendChild(btn(`${it.name}（剩${S.inv[id]}）｜${it.desc}`,"primary",()=>{
+      S.inv[id]--;
+      const msg = it.use(B);
+      B.log.unshift(`你使用道具：${it.name}。${msg}`);
+      addLog(`使用道具：${it.name}`,"good");
+      // 使用道具算你回合結束 → 怪物回合
+      enemyTurn();
+    }));
+  });
+  box.appendChild(btn("取消","ghost",()=>renderBattle()));
+}
+
+function useSkill(skill){
+  const B = S.battle;
+  if(!B || B.ended) return;
+
+  let deltaNoise=0, deltaCalm=0, deltaRep=0;
+  let text="";
+
+  const hasRewrite = invHasPassive("rewrite_card");
+
+  if(skill==="i_message"){
+    deltaNoise = rand(4,6);
+    deltaCalm = 1;
+    deltaRep = 1;
+    text = "你用我訊息：『我現在有點不舒服，我想把事情說清楚，也想顧到彼此感受。』";
+    recordLearning("你不要再鬧了好嗎？", "我現在有點不舒服，我想把事情說清楚，也想顧到彼此感受。");
+  }
+
+  if(skill==="boundary"){
+    deltaNoise = rand(6,8);
+    deltaCalm = 0;
+    deltaRep = 1;
+    // 但界線也需要穩住自己：若冷靜很低，可能有風險
+    if(B.player.calm<=4){ deltaRep -= 1; }
+    text = "你設下界線：『先停一下。我需要30秒整理想法，等一下我再回應。』";
+    recordLearning("你閉嘴啦！", "先停一下。我需要30秒整理想法，等一下我再回應。");
+  }
+
+  if(skill==="empathy"){
+    deltaNoise = rand(4,7);
+    deltaCalm = 1;
+    deltaRep = 2;
+    B.skipEnemy = true; // 本回合怪物慢下來
+    text = "你同理反問：『你希望大家笑完之後，事情會變更好嗎？你真正想要的是什麼？』";
+    recordLearning("你到底想怎樣？", "我想理解你真正想達成什麼，我們可以用更好的方式嗎？");
+  }
+
+  if(skill==="reframe"){
+    // 成功率：有改寫卡更高
+    const success = Math.random() < (hasRewrite ? 0.8 : 0.55);
+    if(success){
+      deltaNoise = rand(6,9);
+      deltaCalm = 1;
+      deltaRep = hasRewrite ? 3 : 2;
+      text = "你把笑點放回『事』：你用輕鬆但不踩人的方式，讓大家笑在安全區。";
+      recordLearning("欸你真的很像XX欸（大家笑）", "我想開玩笑，但不想把你放到被笑的位置。我改成講事情的趣味點就好。");
+    }else{
+      deltaNoise = rand(2,4);
+      deltaCalm = -1;
+      deltaRep = -1;
+      text = "你想改寫幽默，但一時找不到安全說法，笑點差點又踩到人。";
+    }
+  }
+
+  // 套用
+  B.noise = clamp(B.noise - deltaNoise, 0, B.enemy.maxNoise);
+  B.player.calm = clamp(B.player.calm + deltaCalm, 0, B.player.maxCalm);
+
+  // 名聲與全局冷靜同步
+  rep(deltaRep);
+  // 注意：戰鬥中用 player.calm，結束後再回寫到 S.calm
+
+  B.log.unshift(`${text}（噪音 -${deltaNoise} / 冷靜 ${deltaCalm>=0?"+":""}${deltaCalm} / 名聲 ${deltaRep>=0?"+":""}${deltaRep}）`);
+
+  // 結算是否勝利
+  if(B.noise<=0){
+    winBattle();
+    return;
+  }
+  if(B.player.calm<=0){
+    loseBattle();
+    return;
+  }
+
+  // 怪物回合
+  enemyTurn();
 }
 
 function enemyTurn(){
-  const ctx = S.combat;
-  const e = ctx.enemy;
-  const move = e.pattern[e.step % e.pattern.length];
-  e.step++;
+  const B = S.battle;
+  if(!B || B.ended) return;
 
-  if(move==="hype"){
-    // 起鬨：扣心力或扣名聲
-    const saved = autoUseStickerIfNeed();
-    if(!saved){
-      S.hp = clamp(S.hp - 1, 0, S.hpMax);
-      ctx.log.push(`${e.name} 起鬨：現場更亂，你心力 -1`);
-    }else{
-      ctx.log.push(`${e.name} 起鬨：但你用修復貼紙穩住了。`);
-    }
-    // 起鬨也可能扣名聲
-    if(Math.random()<0.4){
-      const shield = protectReputationOnce();
-      if(!shield){ S.rep -= 1; ctx.log.push("起鬨擴散：名聲 -1"); }
-    }
+  if(B.skipEnemy){
+    B.log.unshift("怪物被你『降溫』了：它停了一下，沒出招。");
+    B.skipEnemy = false;
+    afterTurn();
     return;
   }
 
-  if(move==="poke"){
-    // 戳刺：扣清晰
-    S.cl = clamp(S.cl - 1, 0, 999);
-    ctx.log.push(`${e.name} 戳刺：你被打斷節奏，清晰 -1`);
-    return;
-  }
+  const moves = B.enemy.name==="起鬨怪"
+    ? [
+      {t:"它帶風向：『大家笑一下嘛～他自己要認真！』", dmg: B.enemy.baseDmg},
+      {t:"它搧動群眾：『他就是愛裝啦！』", dmg: B.enemy.baseDmg+1},
+      {t:"它假裝無辜：『我又沒說什麼～』", dmg: B.enemy.baseDmg-1},
+    ]
+    : [
+      {t:"它酸你：『你也太玻璃心了吧？』", dmg: B.enemy.baseDmg+1},
+      {t:"它挖苦：『你是不是很想當老師？』", dmg: B.enemy.baseDmg},
+      {t:"它嘲弄：『你這麼認真，人生很累吧？』", dmg: B.enemy.baseDmg},
+    ];
 
-  if(move==="label"){
-    // 貼標籤：名聲下降
-    const shield = protectReputationOnce();
-    if(!shield){
-      S.rep -= 2;
-      ctx.log.push(`${e.name} 貼標籤：名聲 -2（你感到被誤解）`);
-    }else{
-      ctx.log.push(`${e.name} 貼標籤：但語氣盾擋下了。`);
-    }
-    // 同時扣心力
-    const saved = autoUseStickerIfNeed();
-    if(!saved){
-      S.hp = clamp(S.hp - 1, 0, S.hpMax);
-      ctx.log.push("貼標籤讓你心很累：心力 -1");
-    }
-    return;
-  }
+  const m = pick(moves);
 
-  if(move==="mock"){
-    // 嘲諷：扣共感與心力
-    S.em = clamp(S.em - 1, 0, 999);
-    ctx.log.push(`${e.name} 嘲諷：共感 -1（你想反擊但忍住）`);
-    if(Math.random()<0.5){
-      const saved = autoUseStickerIfNeed();
-      if(!saved){
-        S.hp = clamp(S.hp - 1, 0, S.hpMax);
-        ctx.log.push("嘲諷讓你耗力：心力 -1");
-      }
-    }
-    return;
-  }
+  let dmg = m.dmg;
 
-  if(move==="screenshot"){
-    // 截圖放大：專注被打散
-    ctx.focus = clamp(ctx.focus - 1, 0, ctx.focusMax);
-    ctx.log.push(`${e.name} 截圖放大：你的專注 -1（被拉去解釋）`);
-    // 還可能扣名聲
-    if(Math.random()<0.35){
-      const shield = protectReputationOnce();
-      if(!shield){ S.rep -= 1; ctx.log.push("誤會擴散：名聲 -1"); }
-    }
-    return;
-  }
+  // 同理耳塞：減傷
+  if(invHasPassive("empathy_plug")) dmg = Math.max(1, dmg-2);
+
+  B.player.calm = clamp(B.player.calm - dmg, 0, B.player.maxCalm);
+  B.log.unshift(`${m.t}（你的冷靜 -${dmg}）`);
+
+  if(B.player.calm<=0){ loseBattle(); return; }
+  afterTurn();
 }
 
-function checkCombatEnd(){
-  const ctx = S.combat;
-  const e = ctx.enemy;
-  if(e.hp <= 0){
-    ctx.log.push(`✅ 你讓 ${e.name} 冷靜下來了！`);
-    endCombat(true);
-    return true;
+function afterTurn(){
+  // 把戰鬥 log 同步到全局 log（只取一兩句，避免爆）
+  const B = S.battle;
+  if(B && B.log && B.log.length){
+    // 不每回合寫入全局，避免太吵：僅偶爾
   }
-  if(S.hp <= 0){
-    ctx.log.push("❌ 你心力見底：先退出修復。");
-    endCombat(false, true);
-    return true;
-  }
-  return false;
+  renderBattle();
+  autosave();
 }
 
-function endCombat(win, knocked=false){
-  const ctx = S.combat;
-  const e = ctx.enemy;
-  ctx.active = false;
+function winBattle(){
+  const B = S.battle;
+  B.ended = true;
+  B.win = true;
 
-  if(win){
-    // 獎勵
-    S.coin += ctx.reward.coin || 0;
-    (ctx.reward.items || []).forEach(it=>addItem(it));
-    // 每次勝利給共感碎片（但最終戰已含）
-    if(e.id!=="colossus"){
-      addItem("共感碎片");
-    }
+  // 回寫冷靜到主狀態（戰鬥後的你）
+  S.calm = B.player.calm;
 
-    // 任務進度
-    if(S.city==="c1") progressQuest("q_c1",1);
-    if(S.city==="c2") progressQuest("q_c2",1);
-    if(S.city==="c3") progressQuest("q_c3",1);
+  const r = B.enemy.reward;
+  rep(r.rep);
+  addItemMaybe(r.item);
 
-    // 徽章
-    if(e.id==="heckler") badge("⚔️ 風向終結者");
-    if(e.id==="roaster") badge("⚔️ 標籤破除者");
-    if(e.id==="colossus") badge("🏁 最終修復者");
+  // 任務進度
+  if(B.enemy.quest){
+    complete(B.enemy.quest.qid, B.enemy.quest.step);
+  }
 
-    addLog(`戰鬥勝利：${e.name}`);
+  addLog(`打贏 ${B.enemy.name}（不暴力）：名聲 ${r.rep>=0?"+":""}${r.rep}。`,"good");
+
+  renderBattle();
+  autosave();
+}
+
+function loseBattle(){
+  const B = S.battle;
+  B.ended = true;
+  B.win = false;
+
+  // 回寫冷靜（歸零）
+  S.calm = 1; // 給一點點避免卡死
+  rep(-4);
+  addLog(`你被 ${B.enemy.name} 的噪音拖走了：名聲 -4。回去再練一次。`,"bad");
+
+  renderBattle();
+  autosave();
+}
+
+function exitBattle(retreat=false){
+  // 無論輸贏都能回去
+  S.inBattle = false;
+
+  // 如果是撤退，名聲不扣（已設計不扣）
+  if(retreat){
+    addLog("你先撤退：保留冷靜，選擇安全的時機再回來。","warn");
+  }
+
+  // 回到原本地點
+  const back = S.prevLoc || "c1_gate";
+  S.prevLoc = null;
+  S.battle = null;
+  S.loc = back;
+  showLocation();
+  autosave();
+}
+
+/** ---------- 結局 ---------- */
+function resolveEnding(){
+  ensureThreeLearnings();
+  // 門檻你可自行調：這裡用 12
+  if(S.rep >= 12){
+    go("ending_peace");
   }else{
-    // 失敗：回復到 1 心力，名聲小扣
-    if(knocked){
-      S.hp = 1;
-      S.rep -= 1;
-      addLog("你需要先修復自己：心力回到1，名聲 -1");
-    }else{
-      addLog("你撤退了：下次再來。");
-    }
+    go("ending_fear");
+  }
+}
+
+/** ---------- Render 側欄 ---------- */
+function render(){
+  // 基本資訊
+  $("pName").textContent = S.name || "（未登入）";
+
+  const city = (LOC[S.loc] && LOC[S.loc].city) ? LOC[S.loc].city : (S.loc==="intro" ? "—" : "—");
+  $("pCity").textContent = city;
+
+  // 冷靜
+  $("pCalmText").textContent = `${S.calm}/${S.maxCalm}`;
+  const calmPct = (S.calm / S.maxCalm) * 100;
+  $("pCalmBar").style.width = `${clamp(calmPct,0,100)}%`;
+
+  // 名聲
+  $("pRepText").textContent = `${S.rep}（${S.rep>=12 ? "偏和平" : S.rep<=-10 ? "偏危險" : "中間"}）`;
+  const repPct = ((S.rep + 30) / 60) * 100;
+  $("pRepBar").style.width = `${clamp(repPct,0,100)}%`;
+
+  // 任務
+  const qids = Object.keys(S.quests||{});
+  $("pQuestCount").textContent = qids.length;
+  if(qids.length===0){
+    $("questList").innerHTML = `<div class="small">（尚未接任務）</div>`;
+  }else{
+    $("questList").innerHTML = qids.map(qid=>{
+      const q = S.quests[qid];
+      const done = q.done>=q.total;
+      return `
+        <div style="margin-bottom:10px">
+          <div><b class="${done?'good':'warn'}">${done?'✅':'🟡'} ${escapeHtml(q.title)}</b></div>
+          <div class="small">${escapeHtml(q.desc)}</div>
+          <div class="small">進度：${q.done}/${q.total}</div>
+        </div>
+      `;
+    }).join("");
   }
 
-  // 關閉戰鬥，回探索
-  S.combat = null;
-  checkUnlockCities();
+  // 背包
+  const invKeys = Object.keys(S.inv||{}).filter(k=>S.inv[k]>0);
+  $("pInvCount").textContent = invKeys.reduce((a,k)=>a+S.inv[k],0);
+  if(invKeys.length===0){
+    $("invList").innerHTML = `<div class="small">（背包空的）</div>`;
+  }else{
+    $("invList").innerHTML = invKeys.map(k=>{
+      const it = ITEMS[k];
+      return `<div style="margin-bottom:8px">
+        <b>${it?escapeHtml(it.name):escapeHtml(k)}</b> ×${S.inv[k]}
+        <div class="small">${it?escapeHtml(it.desc):""}${it && it.passive ? "（被動）":""}</div>
+      </div>`;
+    }).join("");
+  }
+
+  // log
+  $("log").textContent = (S.log||[]).join("\n");
+
+  autosave();
+}
+
+/** ---------- 啟動 ---------- */
+(function boot(){
+  // 若剛好停在戰鬥狀態，保護：回城避免卡
+  if(S.inBattle){
+    S.inBattle=false;
+    S.battle=null;
+    S.loc = S.prevLoc || S.loc || "intro";
+    S.prevLoc=null;
+  }
+
+  // 若沒有名字，回 intro
+  if(!S.name && S.loc!=="intro"){
+    S.loc="intro";
+  }
   showLocation();
   render();
-}
-
-/* ===========================
-   進度：解鎖下一城市 + 結局判定
-=========================== */
-function checkUnlockCities(){
-  // 解鎖 c2：章1任務完成 或 共感碎片>=2 且打贏起鬨怪
-  const shards = S.inv.filter(x=>x==="共感碎片").length;
-  const q1done = S.quests.q_c1 && S.quests.q_c1.done>=S.quests.q_c1.total;
-  if((q1done || shards>=2) && !S.flags.unlocked_c2){
-    S.flags.unlocked_c2 = true;
-    WORLD.c2.unlocked = true;
-    badge("🚪 解鎖：直白荒原");
-    addLog("你已能前往：直白荒原（左側世界可點）。");
-  }
-
-  // 解鎖 c3：章2任務完成 或 改寫>=2 且打贏嘲諷怪
-  const q2done = S.quests.q_c2 && S.quests.q_c2.done>=S.quests.q_c2.total;
-  if((q2done || S.rewrites.length>=2) && S.flags.unlocked_c2 && !S.flags.unlocked_c3){
-    S.flags.unlocked_c3 = true;
-    WORLD.c3.unlocked = true;
-    badge("🚪 解鎖：修復神殿");
-    addLog("你已能前往：修復神殿（左側世界可點）。");
-  }
-
-  // 最終：若章3完成或打贏巨像，允許出結局
-  const q3done = S.quests.q_c3 && S.quests.q_c3.done>=S.quests.q_c3.total;
-  if(q3done && !S.flags.ending_ready){
-    S.flags.ending_ready = true;
-    addLog("你已完成主線：可以在『作業卡』生成結局。");
-  }
-}
-
-function computeEnding(){
-  // 分歧：名聲高走和平線，名聲低走大家都怕你線
-  // 條件可自行調：rep>=3 且 em>=5 且 有修復技能
-  const hasRepair = S.skills.includes("skill_repair_full");
-  const peaceful = (S.rep >= 3 && S.em >= 5 && hasRepair);
-  if(peaceful){
-    return {type:"peace", title:"和平線：你讓大家願意靠近", explain:"你會先停、會修復，也會把笑點放回『事』。同學知道你不是來贏，而是來讓現場更安全。"};
-  }else{
-    return {type:"fear", title:"大家都怕你線：你變成「不好惹的人」", explain:"你可能很直、很快、很會吐槽，但修復與界線不足，讓人開始躲你。好消息：你現在已經知道該怎麼練回來。"};
-  }
-}
-
-function openSummary(){
-  const shards = S.inv.filter(x=>x==="共感碎片").length;
-  $("story").textContent =
-`📋 進度整理\n共感碎片：${shards}\n改寫提交：${S.rewrites.length}\n名聲：${S.rep}　共感：${S.em}\n\n如果你已完成章3，去「作業卡/截圖」生成結局。\n（也可以先去大廳打巨像，再回來。）`;
-  const box = $("choices"); box.innerHTML="";
-  addBtn(box,"回到地點","warn",()=>{ showLocation(); render(); });
-  render();
-}
-
-/* ===========================
-   作業卡：生成三句改寫 + 三句工具句 + 結局
-=========================== */
-function openHomework(){
-  if(!S) return;
-
-  // 結局：若尚未 ready，也照樣生成（只是可能未達和平）
-  if(!S.ending){
-    S.ending = computeEnding();
-    S.hwCode = S.hwCode || nowCode();
-  }
-
-  $("hwName").textContent = S.name || "—";
-  $("hwEnding").textContent = S.ending.title;
-  $("hwExplain").textContent = S.ending.explain;
-  $("hwCode").textContent = S.hwCode || "—";
-
-  // 三句改寫：取分數最高的 3 句；若不夠就補「模板句」
-  const best = [...S.rewrites].sort((a,b)=>b.score-a.score).slice(0,3);
-  const fallback = [
-    {original:"你很吵欸。", rewrite:"我想專心，你可以小聲一點嗎？", score:10},
-    {original:"你很煩不要再問。", rewrite:"我現在有點累，我需要5分鐘整理，晚點再回你可以嗎？", score:10},
-    {original:"我只是開玩笑啦。", rewrite:"我剛剛那句不太好，我收回，對不起。", score:10},
-  ];
-  while(best.length<3) best.push(fallback[best.length]);
-
-  $("hwRewrites").innerHTML = best.map((r,i)=>(
-    `(${i+1}) 原句：${esc(r.original)}<br>　　改寫：<b>${esc(r.rewrite)}</b><br>`
-  )).join("<br>");
-
-  // 三句工具句（固定）
-  const tools = [
-    "① 「我可以直接說嗎？如果你不想聽，我就先停。」",
-    "② 「我需要＿＿＿，你可以＿＿＿嗎？」（事實+需求，不貼標籤）",
-    "③ 「我剛剛那句不太好，我收回，對不起。」（修復）"
-  ];
-  $("hwTools").innerHTML = tools.map(x=>`• ${esc(x)}`).join("<br>");
-
-  $("overlay").style.display="flex";
-}
-
-function homeworkText(){
-  const name = S.name || "";
-  const ending = S.ending?.title || "";
-  const explain = S.ending?.explain || "";
-  const code = S.hwCode || "";
-  const best = [...S.rewrites].sort((a,b)=>b.score-a.score).slice(0,3);
-  const fallback = [
-    {original:"你很吵欸。", rewrite:"我想專心，你可以小聲一點嗎？"},
-    {original:"你很煩不要再問。", rewrite:"我現在有點累，我需要5分鐘整理，晚點再回你可以嗎？"},
-    {original:"我只是開玩笑啦。", rewrite:"我剛剛那句不太好，我收回，對不起。"},
-  ];
-  while(best.length<3) best.push(fallback[best.length]);
-
-  return [
-    "【作業卡】",
-    `玩家：${name}`,
-    `結局：${ending}`,
-    `解釋：${explain}`,
-    `驗證碼：${code}`,
-    "",
-    "【三句改寫】",
-    ...best.map((r,i)=>`${i+1}. ${r.original} → ${r.rewrite}`),
-    "",
-    "【三句工具句】",
-    "1) 我可以直接說嗎？如果你不想聽，我就先停。",
-    "2) 我需要＿＿＿，你可以＿＿＿嗎？",
-    "3) 我剛剛那句不太好，我收回，對不起。"
-  ].join("\n");
-}
-
-/* ===========================
-   小工具：按鈕
-=========================== */
-function addBtn(box, text, cls, fn){
-  const btn = document.createElement("button");
-  btn.textContent = text;
-  btn.className = cls;
-  btn.onclick = fn;
-  box.appendChild(btn);
-}
-
-/* ===========================
-   存檔/讀檔/開始/重置
-=========================== */
-function start(){
-  const n = ($("name").value||"").trim();
-  if(!n){ $("name").focus(); return; }
-
-  if(!S) S = newState();
-  S.name = n;
-
-  // 章1任務預先接
-  unlockQuest("q_c1");
-
-  addLog("你走進遊戲世界。");
-  render();
-  showLocation();
-}
-
-function save(){
-  if(!S) return;
-  localStorage.setItem(LSKEY, JSON.stringify(S));
-  addLog("已存檔。");
-}
-function load(){
-  const raw = localStorage.getItem(LSKEY);
-  if(!raw){ addLog("沒有找到存檔。"); return; }
-  try{
-    S = JSON.parse(raw);
-    // 確保世界解鎖狀態同步
-    if(S.flags?.unlocked_c2) WORLD.c2.unlocked = true;
-    if(S.flags?.unlocked_c3) WORLD.c3.unlocked = true;
-    addLog("已讀檔。");
-    $("name").value = S.name || "";
-    render();
-    showLocation();
-  }catch(e){
-    addLog("存檔損壞。");
-  }
-}
-function resetSave(){
-  localStorage.removeItem(LSKEY);
-  S = null;
-  $("story").textContent = "已重置存檔。請重新輸入暱稱，按「進入遊戲」。";
-  $("choices").innerHTML = "";
-  $("map").innerHTML = "";
-  $("log").innerHTML = "";
-  $("skills").textContent="—";
-  $("quests").textContent="—";
-  $("inv").textContent="—";
-  $("rewrites").textContent="—";
-  $("badges").innerHTML="";
-  $("locName").textContent="—";
-  $("mode").textContent="探索";
-}
-
-/* ===========================
-   綁定
-=========================== */
-$("btnStart").onclick = start;
-$("btnSave").onclick = save;
-$("btnLoad").onclick = load;
-$("btnReset").onclick = ()=>{ if(confirm("確定重置？（無法復原）")) resetSave(); };
-$("btnHW").onclick = ()=>openHomework();
-
-$("btnCloseOverlay").onclick = ()=>{ $("overlay").style.display="none"; };
-$("btnForceEnding").onclick = ()=>{
-  if(!S.ending) S.ending = computeEnding();
-  S.hwCode = S.hwCode || nowCode();
-  openHomework();
-  addLog("作業卡已更新。");
-};
-$("btnCopyText").onclick = async ()=>{
-  try{
-    if(!S.ending){ S.ending = computeEnding(); S.hwCode = S.hwCode || nowCode(); }
-    await navigator.clipboard.writeText(homeworkText());
-    addLog("已複製文字版作業卡到剪貼簿。");
-  }catch(e){
-    addLog("複製失敗：你的瀏覽器可能不允許剪貼簿。");
-  }
-};
-
-// 初次：自動讀檔
-(() => {
-  const raw = localStorage.getItem(LSKEY);
-  if(raw){
-    try{
-      S = JSON.parse(raw);
-      if(S.flags?.unlocked_c2) WORLD.c2.unlocked = true;
-      if(S.flags?.unlocked_c3) WORLD.c3.unlocked = true;
-      $("name").value = S.name || "";
-      render();
-      showLocation();
-      addLog("自動載入存檔。");
-    }catch(e){}
-  }
 })();
 </script>
 </body>
